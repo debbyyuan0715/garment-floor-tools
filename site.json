@@ -1,0 +1,46 @@
+{
+  "name": "成衣現場工具",
+  "tagline": "給台灣廠長與印尼產線同仁的三語工具：克重換算、AQL 抽樣、車縫與品管用語。每一頁都附可查證來源與正確公式",
+  "lang": "zh-Hant",
+  "base_path": "/garment-floor-tools",
+  "site_url": "https://debbyyuan0715.github.io",
+  "show_placeholders": true,
+  "categories": {
+    "tools": {
+      "name": "計算工具",
+      "desc": "克重換算與常用現場計算"
+    },
+    "qc": {
+      "name": "品質抽樣",
+      "desc": "AQL、檢驗水平與允收判定"
+    },
+    "terms": {
+      "name": "術語對照",
+      "desc": "車縫與品管用語：繁中、English、Bahasa Indonesia"
+    },
+    "ie": {
+      "name": "工業工程",
+      "desc": "SMV、效率、產能與產線平衡"
+    },
+    "fabric": {
+      "name": "布料與物料",
+      "desc": "驗布、縮水、色差與輔料"
+    },
+    "line": {
+      "name": "車縫與產線",
+      "desc": "針車、針號、車縫類型與包裝"
+    }
+  },
+  "affiliates": {
+    "shopee": {
+      "label": "蝦皮購物（台灣）：圓形克重刀、電子秤等量測工具",
+      "url": "",
+      "note": "TODO: 申請蝦皮分潤計畫後，貼上克重刀或電子秤的分潤連結"
+    },
+    "shopee_id": {
+      "label": "Shopee Indonesia：cutter GSM dan timbangan",
+      "url": "",
+      "note": "TODO: 申請 Shopee Afiliasi Indonesia 後貼上追蹤連結"
+    }
+  }
+}
