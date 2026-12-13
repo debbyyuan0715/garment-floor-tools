@@ -127,13 +127,29 @@ def href(p):
     return SITE["base_path"] + "/" + p.lstrip("/")
 
 
+def ga_snippet():
+    """Standard GA4 gtag.js block, emitted once inside <head>."""
+    gid = SITE.get("ga_measurement_id", "")
+    if not re.fullmatch(r"G-[A-Z0-9]+", gid or ""):
+        raise SystemExit(f"site.json ga_measurement_id must look like G-XXXX, got {gid!r}")
+    return (
+        f'<script async src="https://www.googletagmanager.com/gtag/js?id={gid}"></script>\n'
+        "<script>\n"
+        "  window.dataLayer = window.dataLayer || [];\n"
+        "  function gtag(){dataLayer.push(arguments);}\n"
+        "  gtag('js', new Date());\n"
+        f"  gtag('config', '{gid}');\n"
+        "</script>\n"
+    )
+
+
 def layout(title, desc, body, canonical_path):
     name = html.escape(SITE["name"])
     nav = "".join(f'<a href="{href("c/"+k+"/")}">{html.escape(v["name"])}</a>' for k, v in SITE["categories"].items() if k in USED_CATS)
     return f"""<!doctype html>
 <html lang="{SITE['lang']}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title>
+{ga_snippet()}<title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{SITE['site_url']}{href(canonical_path)}">
 <link rel="stylesheet" href="{href('assets/style.css')}">
@@ -240,12 +256,63 @@ def build(prod=False):
             f'<div class="grid">{cards}</div><h2 class="sec">最新文章</h2><ul class="plain">{latest}</ul>')
     (OUT / "index.html").write_text(layout(SITE["name"], SITE["tagline"], body, ""), encoding="utf-8")
     (OUT / "404.html").write_text(layout("找不到頁面", "找不到頁面", '<div class="hero"><h1>找不到這一頁</h1><p><a href="%s">回首頁</a></p></div>' % href(""), "404.html"), encoding="utf-8")
-    urls = [""] + [f'c/{k}/' for k in USED_CATS] + [f'{p["category"]}/{p["slug"]}/' for p in pages]
-    sm = "".join(f'<url><loc>{SITE["site_url"]}{href(u)}</loc></url>' for u in urls)
-    (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>', encoding="utf-8")
-    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE['site_url']}{href('sitemap.xml')}\n", encoding="utf-8")
+
+    def url_node(path, lastmod):
+        loc = html.escape(f'{SITE["site_url"]}{href(path)}', quote=False)
+        lm = html.escape(lastmod, quote=False)
+        return f"  <url><loc>{loc}</loc><lastmod>{lm}</lastmod></url>\n"
+
+    # Public pages only. 404.html is an error document and stays out of the sitemap.
+    entries = [url_node("", max(p["updated"] for p in pages))]
+    for k in SITE["categories"]:
+        if k not in USED_CATS:
+            continue
+        cat_pages = [p for p in pages if p["category"] == k]
+        entries.append(url_node(f"c/{k}/", max(p["updated"] for p in cat_pages)))
+    for p in pages:
+        entries.append(url_node(f'{p["category"]}/{p["slug"]}/', p["updated"]))
+    (OUT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(entries)
+        + "</urlset>\n",
+        encoding="utf-8")
+    sitemap_url = f"{SITE['site_url']}{href('sitemap.xml')}"
+    (OUT / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\nSitemap: {sitemap_url}\n",
+        encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
+    assert_tracking(sitemap_url, len(entries))
     print(f"built {len(pages)} pages -> {OUT}  ({'prod' if prod else 'dev, placeholders visible'})")
+
+
+def assert_tracking(sitemap_url, url_count):
+    """Every HTML page gets the GA4 tag once, inside <head>, and nowhere else."""
+    gid = SITE["ga_measurement_id"]
+    src = f"https://www.googletagmanager.com/gtag/js?id={gid}"
+    cfg = f"gtag('config', '{gid}')"
+    html_files = sorted(OUT.rglob("*.html"))
+    if not html_files:
+        raise SystemExit("no HTML pages were written")
+    for path in html_files:
+        text = path.read_text(encoding="utf-8")
+        head, _, rest = text.partition("</head>")
+        if head.count(src) != 1 or head.count(cfg) != 1 or src in rest or cfg in rest:
+            raise SystemExit(f"GA4 tag missing or duplicated in {path.relative_to(OUT)}")
+    robots = (OUT / "robots.txt").read_text(encoding="utf-8")
+    if robots != f"User-agent: *\nAllow: /\nSitemap: {sitemap_url}\n":
+        raise SystemExit("robots.txt does not allow all crawlers or has the wrong Sitemap URL")
+    sm = (OUT / "sitemap.xml").read_text(encoding="utf-8")
+    locs = re.findall(r"<loc>(.*?)</loc>", sm)
+    lastmods = re.findall(r"<lastmod>(.*?)</lastmod>", sm)
+    if len(locs) != url_count or len(lastmods) != url_count:
+        raise SystemExit(f"sitemap url/lastmod mismatch: {len(locs)} locs, {len(lastmods)} lastmods, expected {url_count}")
+    if any(not u.startswith(SITE["site_url"] + SITE["base_path"] + "/") for u in locs):
+        raise SystemExit("sitemap contains a URL outside the site")
+    if len(locs) != len(set(locs)):
+        raise SystemExit("sitemap contains duplicate URLs")
+    if any(not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) for d in lastmods):
+        raise SystemExit("sitemap lastmod values must be YYYY-MM-DD")
 
 
 def new_page(argv):
