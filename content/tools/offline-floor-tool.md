@@ -24,7 +24,7 @@ English: open the offline floor tool for line balancing, hourly output, AQL insp
 
 ## 使用方式
 
-- 用手機或電腦打開 [離線工具頁](/offline/)，或直接開 `/garment-floor-tools/offline/index.html`。
+- 用手機或電腦打開 [離線工具頁](/offline/)。同一個工具也可以用 `/offline/index.html` 開啟。
 - 第一次載入完成後，可把這一頁加到主畫面或加入書籤，之後沒有網路也能開。
 - 換裝置或清瀏覽器資料前，先到「備份／術語」匯出 JSON。
 
