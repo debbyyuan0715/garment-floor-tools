@@ -8,6 +8,7 @@
 | 1 | gsm-oz-converter | tools | 布料克重換算：GSM 與 oz/yd² | done |
 | 2 | aql-sampling-level-ii | qc | 成衣 AQL 抽樣：一般檢驗水平 II | done |
 | 3 | sewing-qc-terms-zh-en-id | terms | 車縫與品管術語三語對照 | done |
+| 3b | offline-floor-tool | tools | 成衣現場工具（離線版） | done |
 | 4 | smv-efficiency-calculator | ie | SMV 與線效率計算 | todo |
 | 5 | garment-smv-from-time-study | ie | 從測時到款式 SMV：步驟與注意 | todo |
 | 6 | target-output-manpower | ie | 用 SMV 反推目標產量與人力 | todo |

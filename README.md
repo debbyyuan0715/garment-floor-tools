@@ -5,6 +5,8 @@
 Proposed repo: `garment-floor-tools`
 Live URL after Pages is on: https://debbyyuan0715.github.io/garment-floor-tools/
 
+離線現場工具（單一 HTML，資料只存在本機）：https://debbyyuan0715.github.io/garment-floor-tools/offline/
+
 ## 為什麼做這個站
 
 英文的 GSM 換算器和 AQL 表已經很多。Google 自動完成裡，`gsm to oz/yd2 converter`、`aql garment inspection` 都很常見；中文有人搜 `克重換算`、`碼重 克重 換算`、`AQL 抽樣表`，印尼文有人搜 `istilah QC garment`、`istilah jahitan dalam garmen`。把繁中、English、Bahasa Indonesia 放在同一頁的現場工具很少，這是本站的切入點。
@@ -29,6 +31,8 @@ python3 build.py new --category qc --slug my-slug --title "標題"
 ```
 
 `site.json` 已設 `"base_path": "/garment-floor-tools"`、`"site_url": "https://debbyyuan0715.github.io"`。`.github/workflows/pages.yml` 會跑 `build.py check` 與 `build.py --prod`，再發布 `public/`。
+
+離線工具的原始檔在 `assets/offline/index.html`。建置時會原樣複製到 `public/offline/index.html`，因此 `/offline/` 與 `/offline/index.html` 都能開啟。說明頁在 `content/tools/offline-floor-tool.md`。
 
 ## 注意
 

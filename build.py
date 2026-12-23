@@ -46,6 +46,16 @@ def parse_page(path):
 def inline(t):
     t = html.escape(t, quote=False)
     t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" rel="noopener nofollow">\1</a>', t)
+
+    def internal_link(m):
+        path = m.group(2)
+        if path == SITE["base_path"] or path.startswith(SITE["base_path"] + "/"):
+            dest = path
+        else:
+            dest = href(path)
+        return f'<a href="{html.escape(dest, quote=True)}">{m.group(1)}</a>'
+
+    t = re.sub(r"\[([^\]]+)\]\((/[^)\s]*)\)", internal_link, t)
     t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
     return t
@@ -204,6 +214,9 @@ def validate(pages):
         if pg.get("slug") in slugs:
             errs.append(f"duplicate slug {pg.get('slug')}")
         slugs.add(pg.get("slug"))
+    offline_src = ROOT / "assets" / "offline" / "index.html"
+    if not offline_src.is_file():
+        errs.append("missing assets/offline/index.html")
     return errs
 
 
@@ -219,7 +232,14 @@ def build(prod=False):
         shutil.rmtree(OUT)
     (OUT / "assets").mkdir(parents=True)
     for f in (ROOT / "assets").iterdir():
-        shutil.copy(f, OUT / "assets" / f.name)
+        if f.is_file():
+            shutil.copy(f, OUT / "assets" / f.name)
+
+    offline_src = ROOT / "assets" / "offline" / "index.html"
+    if not offline_src.is_file():
+        raise SystemExit("missing assets/offline/index.html")
+    (OUT / "offline").mkdir(parents=True, exist_ok=True)
+    shutil.copy(offline_src, OUT / "offline" / "index.html")
 
     def li(p):
         return f'<li><a href="{href(p["category"]+"/"+p["slug"]+"/")}">{html.escape(p["title"])}</a><small>{html.escape(p["description"])}</small></li>'
@@ -271,6 +291,7 @@ def build(prod=False):
         entries.append(url_node(f"c/{k}/", max(p["updated"] for p in cat_pages)))
     for p in pages:
         entries.append(url_node(f'{p["category"]}/{p["slug"]}/', p["updated"]))
+    entries.append(url_node("offline/", datetime.date.today().isoformat()))
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -287,18 +308,34 @@ def build(prod=False):
 
 
 def assert_tracking(sitemap_url, url_count):
-    """Every HTML page gets the GA4 tag once, inside <head>, and nowhere else."""
+    """Every generated HTML page gets the GA4 tag once, inside <head>, and nowhere else.
+
+    The standalone offline tool is copied as-is and is excluded from the GA4 check.
+    """
     gid = SITE["ga_measurement_id"]
     src = f"https://www.googletagmanager.com/gtag/js?id={gid}"
     cfg = f"gtag('config', '{gid}')"
     html_files = sorted(OUT.rglob("*.html"))
     if not html_files:
         raise SystemExit("no HTML pages were written")
+    # The standalone offline tool is a self-contained page with no external scripts.
+    standalone = {Path("offline/index.html")}
     for path in html_files:
+        rel = path.relative_to(OUT)
+        if rel in standalone:
+            continue
         text = path.read_text(encoding="utf-8")
         head, _, rest = text.partition("</head>")
         if head.count(src) != 1 or head.count(cfg) != 1 or src in rest or cfg in rest:
-            raise SystemExit(f"GA4 tag missing or duplicated in {path.relative_to(OUT)}")
+            raise SystemExit(f"GA4 tag missing or duplicated in {rel}")
+    offline_out = OUT / "offline" / "index.html"
+    if not offline_out.is_file():
+        raise SystemExit("offline tool was not copied to public/offline/index.html")
+    offline_html = offline_out.read_text(encoding="utf-8")
+    if "成衣現場工具（離線版）" not in offline_html or "<script" not in offline_html:
+        raise SystemExit("offline tool output is missing expected content")
+    if "googletagmanager.com" in offline_html:
+        raise SystemExit("offline tool must stay free of external tracking scripts")
     robots = (OUT / "robots.txt").read_text(encoding="utf-8")
     if robots != f"User-agent: *\nAllow: /\nSitemap: {sitemap_url}\n":
         raise SystemExit("robots.txt does not allow all crawlers or has the wrong Sitemap URL")

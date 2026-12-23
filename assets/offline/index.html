@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>成衣現場工具（離線版）</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1d2327;--muted:#5d6b73;--brand:#1f4e79;--brand-d:#16375a;--line:#e2e5e0;--card:#fff;--warn:#fff6dd;--warn-b:#e5c76b;--red:#c0392b;--green:#1e8449;--yellow:#d4a017}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+header.site{background:var(--brand);color:#fff;padding:12px 16px}
+header.site h1{margin:0;font-size:1.2rem}
+header.site small{opacity:.9}
+.wrap{max-width:1040px;margin:0 auto;padding:0 12px 40px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+nav.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:.95rem;color:var(--fg);cursor:pointer}
+nav.tabs button[aria-selected=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+section.tool{display:none}
+section.tool.active{display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.panel h2{font-size:1.1rem;margin:0 0 8px;border-left:4px solid var(--brand);padding-left:10px}
+.panel h3{font-size:1rem;margin:12px 0 6px}
+.grid{display:grid;gap:8px 12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+label{display:block;font-size:.86rem;color:var(--muted)}
+label b{color:var(--fg);font-weight:600}
+input,select,textarea{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:8px;font-size:1rem;background:#fff;color:var(--fg);font-family:inherit}
+input[type=checkbox]{width:auto}
+.tri{font-size:.78rem;color:var(--muted)}
+button.btn{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:8px;padding:8px 12px;font-size:.95rem;cursor:pointer;margin:3px 3px 3px 0}
+button.btn.sec{background:#fff;color:var(--brand-d)}
+button.btn.danger{background:#fff;color:var(--red);border-color:var(--red)}
+button.btn.small{padding:4px 8px;font-size:.85rem}
+.kpis{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin:8px 0}
+.kpi{background:#eef2f6;border-radius:10px;padding:8px 10px}
+.kpi small{display:block;color:var(--muted);font-size:.78rem}
+.kpi b{font-size:1.2rem;color:var(--brand-d)}
+.kpi.bad b{color:var(--red)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:#eef2f6;white-space:nowrap}
+td input{padding:5px 6px;min-width:64px}
+tr.bn td{background:#fdecea;font-weight:600}
+.note{background:var(--warn);border-left:4px solid var(--warn-b);border-radius:6px;padding:8px 12px;margin:8px 0;font-size:.9rem}
+ul.tips{margin:6px 0;padding-left:20px;font-size:.92rem}
+.chart{width:100%;overflow-x:auto}
+.chart svg{width:100%;height:auto;display:block;min-width:320px}
+.light{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;background:#cfd6da}
+.light.green{background:#27ae60}.light.yellow{background:#f1c40f}.light.red{background:#e74c3c}
+.verdict{font-size:1.6rem;font-weight:800;padding:8px 14px;border-radius:10px;display:inline-block}
+.verdict.PASS{background:#e6f6ec;color:var(--green)}
+.verdict.FAIL{background:#fdecea;color:var(--red)}
+.defects{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.def{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
+.def .nm{flex:1;font-size:.9rem}
+.def .nm small{display:block;color:var(--muted);font-size:.75rem}
+.def button{width:36px;height:36px;border-radius:8px;border:1px solid var(--brand);background:#fff;color:var(--brand-d);font-size:1.2rem;cursor:pointer}
+.def .cnt{min-width:28px;text-align:center;font-weight:700;font-size:1.1rem}
+.cls-critical{border-left:5px solid #8e44ad}.cls-major{border-left:5px solid var(--red)}.cls-minor{border-left:5px solid var(--yellow)}
+.muted{color:var(--muted);font-size:.86rem}
+.qrbox{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.qrbox svg{width:200px;height:200px;border:1px solid var(--line)}
+dialog{border:1px solid var(--line);border-radius:12px;max-width:92vw;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#printArea{display:none}
+.label-sheet{display:none}
+@media print{
+  body{background:#fff}
+  body.print-report header.site, body.print-report nav.tabs, body.print-report section.tool, body.print-report footer, body.print-report .topbar{display:none!important}
+  body.print-report #printArea{display:block!important}
+  body.print-labels header.site, body.print-labels nav.tabs, body.print-labels section.tool, body.print-labels footer, body.print-labels .topbar{display:none!important}
+  body.print-labels .label-sheet{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6mm}
+  .label{border:1px dashed #999;padding:3mm;text-align:center;break-inside:avoid;font-size:9pt}
+  .label svg{width:30mm;height:30mm}
+  #printArea h1{font-size:16pt;margin:0 0 6px}
+  #printArea table{font-size:10pt;min-width:0}
+  #printArea th,#printArea td{border:1px solid #999;padding:4px 6px}
+  .sign td{height:48px}
+  @page{margin:12mm}
+}
+</style>
+</head>
+<body>
+<header class="site"><h1>成衣現場工具（離線版）</h1><small>Garment Floor Tools · Alat Lantai Garmen — 資料只存在本機瀏覽器，不會上傳 / Data stays on this device</small></header>
+<div class="wrap">
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="balance" aria-selected="true">① 產線平衡</button>
+  <button role="tab" data-tab="hourly" aria-selected="false">② 小時產量</button>
+  <button role="tab" data-tab="aql" aria-selected="false">③ AQL 抽檢</button>
+  <button role="tab" data-tab="inv" aria-selected="false">④ 布捲盤點</button>
+  <button role="tab" data-tab="data" aria-selected="false">⑤ 備份／術語</button>
+</nav>
+
+<!-- ================= 1. LINE BALANCING ================= -->
+<section class="tool active" id="tab-balance">
+  <div class="panel">
+    <h2>車縫產線平衡試算 <span class="tri">Line balancing / Keseimbangan lini</span></h2>
+    <div class="grid">
+      <label><b>班別工時（分鐘）</b><br><span class="tri">Shift time / Waktu kerja</span><input id="lbShift" type="number" inputmode="decimal" value="480"></label>
+      <label><b>目標日產量（件）</b><br><span class="tri">Target output / Target harian</span><input id="lbTarget" type="number" inputmode="numeric" value="600"></label>
+      <label><b>SAM 單位</b><br><span class="tri">SAM unit</span><select id="lbUnit"><option value="sec">秒 sec</option><option value="min">分 min</option></select></label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="lbExample">載入 Polo／T 恤 8 站範例</button>
+      <button class="btn sec" id="lbAdd">＋ 新增站點</button>
+      <button class="btn danger" id="lbClear">清空</button>
+    </div>
+    <div class="tablewrap"><table id="lbTable"><thead><tr><th>#</th><th>站點／工序 <span class="tri">Station</span></th><th>SAM</th><th>人數 <span class="tri">Operators</span></th><th></th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="panel" id="lbResult"><h2>計算結果</h2><div id="lbOut"></div></div>
+</section>
+
+<!-- ================= 2. HOURLY ================= -->
+<section class="tool" id="tab-hourly">
+  <div class="panel">
+    <h2>小時產量與效率看板 <span class="tri">Hourly output & efficiency / Output per jam</span></h2>
+    <div class="grid">
+      <label><b>日期</b> Date<input id="hrDate" type="date"></label>
+      <label><b>產線</b> Line / Line<input id="hrLine" value="L01"></label>
+      <label><b>款號</b> Style / Style<input id="hrStyle" value="STYLE-001"></label>
+      <label><b>作業人數</b> Operators / Operator<input id="hrOps" type="number" inputmode="decimal" value="20"></label>
+      <label><b>款式 SAM（分）</b> SAM (min)<input id="hrSam" type="number" inputmode="decimal" step="0.01" value="12"></label>
+      <label><b>目標時產量（件／時）</b> Target/hour<input id="hrTarget" type="number" inputmode="numeric" value="80"></label>
+      <label><b>時段起</b><input id="hrStart" type="time" value="08:00"></label>
+      <label><b>時段迄</b><input id="hrEnd" type="time" value="17:00"></label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn sec" id="hrRebuild">依時段重建時段表</button>
+      <button class="btn sec" id="hrAddSlot">＋ 加一個時段</button>
+      <button class="btn" id="hrSave">儲存這筆紀錄</button>
+      <button class="btn sec" id="hrNew">新增空白紀錄</button>
+      <button class="btn sec" id="hrCsv">匯出 CSV（Excel 可開）</button>
+    </div>
+    <p class="muted">燈號：達成率 ≥100% 綠、≥90% 黃、&lt;90% 紅。效率 % = 產出 × SAM(分) ÷（人數 × 工時分鐘）× 100。</p>
+    <div class="tablewrap"><table id="hrTable"><thead><tr><th>時段</th><th>實際產出</th><th>不良數</th><th>達成率</th><th>效率</th><th>累計</th><th>燈號</th><th>停線／異常備註</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="kpis" id="hrKpi"></div>
+  </div>
+  <div class="panel"><h2>已儲存的紀錄</h2><div class="tablewrap"><table id="hrSaved"><thead><tr><th>日期</th><th>產線</th><th>款號</th><th>累計產出</th><th>平均效率</th><th></th></tr></thead><tbody></tbody></table></div></div>
+</section>
+
+<!-- ================= 3. AQL ================= -->
+<section class="tool" id="tab-aql">
+  <div class="panel">
+    <h2>AQL 成品抽檢 <span class="tri">ANSI/ASQ Z1.4 normal single sampling / Sampling normal tunggal</span></h2>
+    <div class="grid">
+      <label><b>檢驗日期</b> Date<input id="aqDate" type="date"></label>
+      <label><b>款號／PO</b> Style/PO<input id="aqStyle" value="STYLE-001 / PO-001"></label>
+      <label><b>批量（件）</b> Lot size / Ukuran lot<input id="aqLot" type="number" inputmode="numeric" value="3200"></label>
+      <label><b>檢驗水準</b> Level<select id="aqLevel"><option value="I">一般 I</option><option value="II" selected>一般 II</option><option value="III">一般 III</option></select></label>
+      <label><b>Major AQL</b><select id="aqMaj"></select></label>
+      <label><b>Minor AQL</b><select id="aqMin"></select></label>
+      <label><b>檢驗員</b> Inspector / Inspektur<input id="aqInspector" value=""></label>
+    </div>
+    <div id="aqPlan"></div>
+  </div>
+  <div class="panel">
+    <h2>瑕疵計數 <span class="tri">Defect tally / Hitung cacat</span></h2>
+    <p class="muted">點 ＋／－ 計數；每一項可切換 Critical／Major／Minor（預設只是常見歸類，以買方手冊為準）。</p>
+    <div id="aqDefects"></div>
+    <div class="row" style="margin-top:8px">
+      <input id="aqNewName" placeholder="自訂瑕疵名稱" style="max-width:220px">
+      <select id="aqNewCls" style="max-width:130px"><option value="critical">Critical</option><option value="major" selected>Major</option><option value="minor">Minor</option></select>
+      <button class="btn sec" id="aqAddDef">＋ 新增瑕疵項目</button>
+      <button class="btn danger" id="aqResetDef">計數歸零</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>判定結果</h2>
+    <div id="aqVerdict"></div>
+    <label style="margin-top:8px">備註 Note<textarea id="aqNote" rows="2"></textarea></label>
+    <div class="row">
+      <button class="btn" id="aqSave">儲存檢驗紀錄</button>
+      <button class="btn sec" id="aqPrint">列印／存 PDF 報告</button>
+      <button class="btn sec" id="aqNew">新增空白檢驗</button>
+    </div>
+  </div>
+  <div class="panel"><h2>歷史檢驗紀錄</h2><div class="tablewrap"><table id="aqSaved"><thead><tr><th>日期</th><th>款號／PO</th><th>批量</th><th>C / Ma / Mi</th><th>判定</th><th></th></tr></thead><tbody></tbody></table></div></div>
+</section>
+
+<!-- ================= 4. INVENTORY ================= -->
+<section class="tool" id="tab-inv">
+  <div class="panel">
+    <h2>布捲／輔料盤點 <span class="tri">Fabric roll & trim inventory / Stok kain & aksesoris</span></h2>
+    <div class="grid">
+      <label><b>捲號／批號</b> Roll/Lot No.<input id="ivRoll"></label>
+      <label><b>缸號</b> Dye lot / Lot celup<input id="ivDye"></label>
+      <label><b>料號／品名</b> Item<input id="ivItem"></label>
+      <label><b>規格／顏色</b> Spec/Color / Warna<input id="ivSpec"></label>
+      <label><b>數量</b> Qty<input id="ivQty" type="number" inputmode="decimal" step="0.01"></label>
+      <label><b>單位</b> Unit<select id="ivUnit"><option value="yd">碼 yd</option><option value="m">公尺 m</option></select></label>
+      <label><b>儲位</b> Location / Lokasi<input id="ivLoc"></label>
+      <label><b>備註</b> Note<input id="ivNote"></label>
+    </div>
+    <p class="muted" id="ivConv">換算：—</p>
+    <div class="row">
+      <button class="btn" id="ivSave">新增／儲存</button>
+      <button class="btn sec" id="ivCancel" hidden>取消編輯</button>
+      <button class="btn sec" id="ivScan">📷 掃碼</button>
+      <button class="btn sec" id="ivCsv">匯出 CSV</button>
+      <button class="btn sec" id="ivLabels">列印全部 QR 標籤</button>
+    </div>
+    <div id="ivScanBox" hidden style="margin-top:8px">
+      <video id="ivVideo" playsinline muted style="width:100%;max-width:360px;background:#000;border-radius:8px"></video>
+      <div class="row"><button class="btn sec small" id="ivScanStop">停止掃描</button><span class="muted" id="ivScanMsg"></span></div>
+    </div>
+    <label style="margin-top:8px"><b>掃碼槍／手動貼上</b> <span class="tri">Scanner input: ROLL|捲號|缸號|碼數|儲位</span><input id="ivScanInput" class="mono" placeholder="ROLL|R-0001|DL-01|55|A-03"></label>
+  </div>
+  <div class="panel">
+    <div class="grid">
+      <label><b>搜尋</b>（捲號、缸號、品名、顏色、儲位）<input id="ivSearch" type="search"></label>
+      <label><b>篩選儲位</b><select id="ivLocFilter"><option value="">全部儲位</option></select></label>
+      <label><b>篩選缸號</b><select id="ivDyeFilter"><option value="">全部缸號</option></select></label>
+    </div>
+    <div class="kpis" id="ivKpi"></div>
+    <div class="tablewrap"><table id="ivTable"><thead><tr><th>捲號／批號</th><th>缸號</th><th>料號／品名</th><th>規格／顏色</th><th>碼 yd</th><th>公尺 m</th><th>儲位</th><th>備註</th><th></th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- ================= 5. DATA ================= -->
+<section class="tool" id="tab-data">
+  <div class="panel">
+    <h2>備份與還原</h2>
+    <p class="muted">所有資料只存在這台裝置的瀏覽器 localStorage。換手機、清瀏覽器資料前請先匯出 JSON 備份。</p>
+    <div class="row">
+      <button class="btn" id="bkExport">匯出 JSON 備份</button>
+      <label class="btn sec" style="display:inline-block;border:1px solid var(--brand);border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--brand-d)">匯入 JSON 備份<input id="bkImport" type="file" accept="application/json,.json" hidden></label>
+    </div>
+    <p id="bkMsg" class="muted"></p>
+    <p class="muted" id="bkStatus"></p>
+  </div>
+  <div class="panel">
+    <h2>常用現場術語對照 <span class="tri">繁中 / English / Bahasa Indonesia</span></h2>
+    <div class="tablewrap"><table><thead><tr><th>繁中</th><th>English</th><th>Bahasa Indonesia</th></tr></thead><tbody id="glossary"></tbody></table></div>
+  </div>
+</section>
+<footer class="muted" style="margin-top:20px">純離線單一 HTML 檔，無外部 CDN／字體／腳本。AQL 依 ANSI/ASQ Z1.4-2003 正常一次抽樣；合約以訂單載明的標準版本與買方手冊為準。</footer>
+</div>
+<dialog id="qrDlg"><div id="qrContent"></div><div class="row" style="margin-top:8px"><button class="btn sec" id="qrPrint">列印這張標籤</button><button class="btn" id="qrClose">關閉</button></div></dialog>
+<div id="printArea"></div>
+<div class="label-sheet" id="labelSheet"></div>
+
+<script>
+/* GFTCore: pure calculation logic for the offline garment floor tools (no DOM, no storage). */
+var GFTCore = (function () {
+  'use strict';
+  function num(x) { var n = typeof x === 'number' ? x : parseFloat(String(x == null ? '' : x).replace(',', '.')); return isFinite(n) ? n : NaN; }
+  function round(x, d) { var p = Math.pow(10, d == null ? 2 : d); return Math.round((x + Number.EPSILON) * p) / p; }
+
+  /* ---------- 1. Line balancing ---------- */
+  // input: { shiftMin, targetQty, samUnit: 'sec'|'min', stations: [{name, sam, ops}] }
+  function lineBalance(inp) {
+    var shiftMin = num(inp.shiftMin), target = num(inp.targetQty);
+    var unit = inp.samUnit === 'min' ? 'min' : 'sec';
+    var st = (inp.stations || []).map(function (s, i) {
+      var sam = num(s.sam), ops = num(s.ops);
+      var samSec = unit === 'min' ? sam * 60 : sam;
+      return { idx: i, name: String(s.name || ('站 ' + (i + 1))), sam: sam, ops: ops, samSec: samSec };
+    }).filter(function (s) { return isFinite(s.samSec) && s.samSec > 0 && isFinite(s.ops) && s.ops > 0; });
+    var res = { ok: false, errors: [], stations: st };
+    if (!(shiftMin > 0)) res.errors.push('班別工時需大於 0');
+    if (!(target > 0)) res.errors.push('目標日產量需大於 0');
+    if (!st.length) res.errors.push('至少要有一個站點（SAM 與人數需大於 0）');
+    if (res.errors.length) return res;
+    var takt = shiftMin * 60 / target; // seconds per piece
+    var totalOps = 0, totalSam = 0, bn = 0;
+    st.forEach(function (s) { s.cycle = s.samSec / s.ops; totalOps += s.ops; totalSam += s.samSec; });
+    st.forEach(function (s, i) { if (s.cycle > st[bn].cycle) bn = i; });
+    var bnCycle = st[bn].cycle;
+    st.forEach(function (s) {
+      s.isBottleneck = Math.abs(s.cycle - bnCycle) < 1e-9;
+      s.overTakt = s.cycle > takt + 1e-9;
+      s.utilVsTakt = s.cycle / takt * 100;
+      s.minOpsForTakt = Math.max(1, Math.ceil(s.samSec / takt - 1e-9));
+    });
+    var hourly = 3600 / bnCycle;
+    var daily = shiftMin * 60 / bnCycle;
+    var eff = totalSam / (totalOps * bnCycle) * 100;
+    var minOpsTotal = st.reduce(function (a, s) { return a + s.minOpsForTakt; }, 0);
+    var theoreticalOps = totalSam / takt;
+    var tips = [];
+    st.forEach(function (s) {
+      if (s.overTakt) tips.push('「' + s.name + '」週期 ' + round(s.cycle, 1) + ' 秒 > 節拍 ' + round(takt, 1) + ' 秒：建議加到 ' + s.minOpsForTakt + ' 人（目前 ' + s.ops + ' 人），或拆分／改善工序。');
+    });
+    var light = st.filter(function (s) { return !s.isBottleneck && s.ops >= 1 && s.cycle < takt * 0.6; });
+    light.forEach(function (s) {
+      tips.push('「' + s.name + '」週期只有節拍的 ' + round(s.utilVsTakt, 0) + '%，負荷偏低：可考慮與相鄰輕負荷站合併，或支援瓶頸站。');
+    });
+    if (daily + 1e-9 < target) tips.push('以目前瓶頸，預估日產 ' + round(daily, 0) + ' 件，低於目標 ' + target + ' 件。');
+    else tips.push('以目前瓶頸，預估日產 ' + round(daily, 0) + ' 件，可達成目標 ' + target + ' 件。');
+    return {
+      ok: true, errors: [], stations: st, taktSec: takt, bottleneckIdx: bn,
+      bottlenecks: st.filter(function (s) { return s.isBottleneck; }).map(function (s) { return s.name; }),
+      bottleneckCycle: bnCycle, totalOps: totalOps, totalSamSec: totalSam,
+      hourlyOutput: hourly, dailyOutput: daily, balanceEff: eff, balanceLoss: 100 - eff,
+      theoreticalOps: theoreticalOps, minOpsTotal: minOpsTotal, meetsTarget: daily + 1e-9 >= target, tips: tips
+    };
+  }
+  var POLO_EXAMPLE = [
+    { name: '合肩 Shoulder seam', sam: 22, ops: 1 },
+    { name: '上領 Attach collar', sam: 45, ops: 2 },
+    { name: '上門襟 Set placket', sam: 60, ops: 2 },
+    { name: '上袖 Attach sleeves', sam: 50, ops: 2 },
+    { name: '合側縫＋袖底 Close side seam', sam: 55, ops: 2 },
+    { name: '袖口摺邊 Sleeve hem', sam: 30, ops: 1 },
+    { name: '下擺摺邊 Bottom hem', sam: 35, ops: 1 },
+    { name: '鎖眼釘扣 Buttonhole & button', sam: 40, ops: 1 }
+  ];
+
+  /* ---------- 2. Hourly output ---------- */
+  // board: { operators, samMin, targetHourly, slots: [{label, minutes, output, defects, note}] }
+  function slotMinutes(label) {
+    var m = String(label || '').match(/(\d{1,2}):(\d{2})\s*[-–~]\s*(\d{1,2}):(\d{2})/);
+    if (!m) return 60;
+    var a = (+m[1]) * 60 + (+m[2]), b = (+m[3]) * 60 + (+m[4]);
+    if (b <= a) b += 1440;
+    return b - a;
+  }
+  function lightFor(rate, green, yellow) {
+    if (!isFinite(rate)) return 'none';
+    if (rate >= green) return 'green';
+    if (rate >= yellow) return 'yellow';
+    return 'red';
+  }
+  function hourlyBoard(b) {
+    var ops = num(b.operators), sam = num(b.samMin), target = num(b.targetHourly);
+    var green = num(b.greenAt) > 0 ? num(b.greenAt) : 100, yellow = num(b.yellowAt) > 0 ? num(b.yellowAt) : 90;
+    var cum = 0, cumTarget = 0, totOut = 0, totDef = 0, totMin = 0, recorded = 0;
+    var rows = (b.slots || []).map(function (s) {
+      var mins = num(s.minutes) > 0 ? num(s.minutes) : slotMinutes(s.label);
+      var hasOut = s.output !== '' && s.output != null && isFinite(num(s.output));
+      var out = hasOut ? num(s.output) : NaN;
+      var def = isFinite(num(s.defects)) ? num(s.defects) : 0;
+      var r = { label: s.label, minutes: mins, output: out, defects: def, note: s.note || '', recorded: hasOut };
+      if (hasOut) {
+        recorded++; cum += out; totOut += out; totDef += def; totMin += mins;
+        var tgt = target > 0 ? target * mins / 60 : NaN;
+        cumTarget += isFinite(tgt) ? tgt : 0;
+        r.target = tgt;
+        r.achieve = tgt > 0 ? out / tgt * 100 : NaN;
+        r.eff = ops > 0 && sam > 0 ? out * sam / (ops * mins) * 100 : NaN;
+        r.cum = cum; r.cumTarget = cumTarget;
+        r.light = lightFor(r.achieve, green, yellow);
+      } else { r.cum = cum; r.light = 'none'; }
+      return r;
+    });
+    var inputMin = ops * totMin;
+    return {
+      rows: rows, recorded: recorded, totalOutput: totOut, totalDefects: totDef,
+      defectRate: totOut + totDef > 0 ? totDef / (totOut + totDef) * 100 : NaN,
+      totalSlotMin: totMin, inputMin: inputMin,
+      avgEff: inputMin > 0 && sam > 0 ? totOut * sam / inputMin * 100 : NaN,
+      cumTarget: cumTarget, cumAchieve: cumTarget > 0 ? cum / cumTarget * 100 : NaN,
+      light: lightFor(cumTarget > 0 ? cum / cumTarget * 100 : NaN, green, yellow)
+    };
+  }
+  function defaultSlots(start, end) {
+    start = start || '08:00'; end = end || '17:00';
+    var a = (+start.slice(0, 2)) * 60 + (+start.slice(3, 5)), b = (+end.slice(0, 2)) * 60 + (+end.slice(3, 5));
+    var out = [];
+    function f(m) { m = m % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+    for (var t = a; t < b; t += 60) out.push({ label: f(t) + '-' + f(Math.min(t + 60, b)), minutes: Math.min(60, b - t), output: '', defects: '', note: '' });
+    return out;
+  }
+
+  /* ---------- CSV ---------- */
+  function csvCell(v) {
+    var s = v == null ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; // avoid spreadsheet formula injection
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCSV(rows) { return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n'; }
+
+  /* ---------- 3. AQL: ANSI/ASQ Z1.4 normal single sampling ---------- */
+  var LETTERS = ['A','B','C','D','E','F','G','H','J','K','L','M','N','P','Q','R'];
+  var SAMPLE_N = { A:2, B:3, C:5, D:8, E:13, F:20, G:32, H:50, J:80, K:125, L:200, M:315, N:500, P:800, Q:1250, R:2000 };
+  // [upper limit of lot range, I, II, III]
+  var LOT_TABLE = [
+    [8, 'A','A','B'], [15, 'A','B','C'], [25, 'B','C','D'], [50, 'C','D','E'], [90, 'C','E','F'],
+    [150, 'D','F','G'], [280, 'E','G','H'], [500, 'F','H','J'], [1200, 'G','J','K'], [3200, 'H','K','L'],
+    [10000, 'J','L','M'], [35000, 'K','M','N'], [150000, 'L','N','P'], [500000, 'M','P','Q'], [Infinity, 'N','Q','R']
+  ];
+  var AQLS = ['0.65', '1.0', '1.5', '2.5', '4.0', '6.5'];
+  // Raw Table II-A cells: number = Ac, 'v' = down arrow, '^' = up arrow. Columns 0.65,1.0,1.5,2.5,4.0,6.5
+  var TABLE = {
+    A: ['v','v','v','v','v','0'], B: ['v','v','v','v','0','^'], C: ['v','v','v','0','^','v'], D: ['v','v','0','^','v','1'],
+    E: ['v','0','^','v','1','2'], F: ['0','^','v','1','2','3'], G: ['^','v','1','2','3','5'], H: ['v','1','2','3','5','7'],
+    J: ['1','2','3','5','7','10'], K: ['2','3','5','7','10','14'], L: ['3','5','7','10','14','21'], M: ['5','7','10','14','21','^'],
+    N: ['7','10','14','21','^','^'], P: ['10','14','21','^','^','^'], Q: ['14','21','^','^','^','^'], R: ['21','^','^','^','^','^']
+  };
+  function codeLetter(lot, level) {
+    lot = Math.floor(num(lot));
+    if (!(lot >= 2)) return null;
+    var col = level === 'I' ? 1 : level === 'III' ? 3 : 2;
+    for (var i = 0; i < LOT_TABLE.length; i++) if (lot <= LOT_TABLE[i][0]) return LOT_TABLE[i][col];
+    return null;
+  }
+  function aqlPlan(lot, level, aql) {
+    lot = Math.floor(num(lot));
+    aql = String(aql);
+    var ci = AQLS.indexOf(aql);
+    if (ci < 0) return { ok: false, error: '不支援的 AQL：' + aql };
+    var code = codeLetter(lot, level);
+    if (!code) return { ok: false, error: '批量需為 2 以上的整數' };
+    var li = LETTERS.indexOf(code), cell = TABLE[code][ci], arrow = '', useIdx = li;
+    if (cell === 'v') { arrow = 'down'; useIdx = li + 1; while (useIdx < LETTERS.length && !/^\d+$/.test(TABLE[LETTERS[useIdx]][ci])) useIdx++; }
+    else if (cell === '^') { arrow = 'up'; useIdx = li - 1; while (useIdx >= 0 && !/^\d+$/.test(TABLE[LETTERS[useIdx]][ci])) useIdx--; }
+    var useLetter = LETTERS[useIdx], ac = parseInt(TABLE[useLetter][ci], 10), n = SAMPLE_N[useLetter], full = false;
+    if (n >= lot) { n = lot; full = true; }
+    return { ok: true, lot: lot, level: level || 'II', aql: aql, code: code, tableN: SAMPLE_N[code], arrow: arrow,
+      usedLetter: useLetter, sample: n, ac: ac, re: ac + 1, fullInspection: full };
+  }
+  function aqlVerdict(plan, defects) {
+    if (!plan || !plan.ok) return null;
+    return num(defects) >= plan.re ? 'FAIL' : 'PASS';
+  }
+  // Critical defects: by convention accepted number is 0 (any critical => FAIL)
+  function inspectionVerdict(o) {
+    var fails = [];
+    if (num(o.critical) > 0) fails.push('Critical ' + o.critical + ' > 0');
+    if (o.majorPlan && o.majorPlan.ok && num(o.major) >= o.majorPlan.re) fails.push('Major ' + o.major + ' ≥ Re ' + o.majorPlan.re);
+    if (o.minorPlan && o.minorPlan.ok && num(o.minor) >= o.minorPlan.re) fails.push('Minor ' + o.minor + ' ≥ Re ' + o.minorPlan.re);
+    return { verdict: fails.length ? 'FAIL' : 'PASS', reasons: fails };
+  }
+
+  /* ---------- 4. Fabric rolls ---------- */
+  var YD_M = 0.9144;
+  function toMeters(q, unit) { q = num(q); return unit === 'm' ? q : q * YD_M; }
+  function toYards(q, unit) { q = num(q); return unit === 'yd' ? q : q / YD_M; }
+  function clean(s) { return String(s == null ? '' : s).replace(/[|\r\n]+/g, ' ').trim(); }
+  function rollQtyYards(r) { return toYards(r.qty, r.unit); }
+  function rollQRText(r) {
+    return ['ROLL', clean(r.roll), clean(r.dyeLot), round(rollQtyYards(r), 2), clean(r.location)].join('|');
+  }
+  function parseRollQR(text) {
+    var s = String(text == null ? '' : text).trim();
+    var p = s.split('|').map(function (x) { return x.trim(); });
+    if (p.length < 2 || p[0].toUpperCase() !== 'ROLL') return { ok: false, error: '不是 ROLL| 格式' };
+    var qty = p[3] != null && p[3] !== '' ? num(p[3]) : '';
+    return { ok: true, roll: p[1] || '', dyeLot: p[2] || '', qty: isFinite(qty) ? qty : '', unit: 'yd', location: p[4] || '', extra: p.slice(5) };
+  }
+  function inventoryTotals(list) {
+    var yd = 0; (list || []).forEach(function (r) { var y = rollQtyYards(r); if (isFinite(y)) yd += y; });
+    return { rolls: (list || []).length, yards: yd, meters: yd * YD_M };
+  }
+
+  return {
+    num: num, round: round,
+    lineBalance: lineBalance, POLO_EXAMPLE: POLO_EXAMPLE,
+    slotMinutes: slotMinutes, hourlyBoard: hourlyBoard, defaultSlots: defaultSlots, lightFor: lightFor,
+    csvCell: csvCell, toCSV: toCSV,
+    LETTERS: LETTERS, SAMPLE_N: SAMPLE_N, LOT_TABLE: LOT_TABLE, AQLS: AQLS, AQL_TABLE: TABLE,
+    codeLetter: codeLetter, aqlPlan: aqlPlan, aqlVerdict: aqlVerdict, inspectionVerdict: inspectionVerdict,
+    YD_M: YD_M, toMeters: toMeters, toYards: toYards, rollQRText: rollQRText, parseRollQR: parseRollQR, inventoryTotals: inventoryTotals
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = GFTCore;
+
+</script>
+<script>
+/* GFT-QR: minimal offline QR encoder, byte mode, error correction level M, versions 1-10. MIT-style original implementation. */
+var GFTQR = (function () {
+  // Per version (1..10), level M: [totalCodewords, ecCodewordsPerBlock, blocks]
+  var M = {1:[26,10,1],2:[44,16,1],3:[70,26,1],4:[100,18,2],5:[134,24,2],6:[172,16,4],7:[196,18,4],8:[242,22,4],9:[292,22,5],10:[346,26,5]};
+  var ALIGN = {1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+  // GF(256)
+  var EXP = new Array(512), LOG = new Array(256);
+  (function(){ var x=1; for (var i=0;i<255;i++){ EXP[i]=x; LOG[x]=i; x<<=1; if (x&0x100) x^=0x11d; } for (var j=255;j<512;j++) EXP[j]=EXP[j-255]; })();
+  function mul(a,b){ return (a===0||b===0)?0:EXP[LOG[a]+LOG[b]]; }
+  function rsGen(n){ var g=[1]; for (var i=0;i<n;i++){ var ng=new Array(g.length+1).fill(0); for (var j=0;j<g.length;j++){ ng[j]^=g[j]; ng[j+1]^=mul(g[j],EXP[i]); } g=ng; } return g; }
+  function rsEncode(data,n){ var g=rsGen(n), res=data.concat(new Array(n).fill(0)); for (var i=0;i<data.length;i++){ var c=res[i]; if(c!==0){ for(var j=0;j<g.length;j++) res[i+j]^=mul(g[j],c);} } return res.slice(data.length); }
+  function utf8(s){ var out=[]; s=String(s); for (var i=0;i<s.length;i++){ var c=s.codePointAt(i); if(c>0xffff) i++;
+      if(c<0x80) out.push(c); else if(c<0x800) out.push(0xc0|(c>>6),0x80|(c&63));
+      else if(c<0x10000) out.push(0xe0|(c>>12),0x80|((c>>6)&63),0x80|(c&63));
+      else out.push(0xf0|(c>>18),0x80|((c>>12)&63),0x80|((c>>6)&63),0x80|(c&63)); } return out; }
+  function dataCodewords(v){ var m=M[v]; return m[0]-m[1]*m[2]; }
+  function chooseVersion(len){ for (var v=1;v<=10;v++){ var ccBits = v<10?8:16; var need = 4+ccBits+8*len; if (need <= dataCodewords(v)*8) return v; } return 0; }
+  function makeCodewords(bytes,v){
+    var bits=[]; function put(val,n){ for(var i=n-1;i>=0;i--) bits.push((val>>i)&1); }
+    put(4,4); put(bytes.length, v<10?8:16); bytes.forEach(function(b){ put(b,8); });
+    var cap=dataCodewords(v)*8; var t=Math.min(4,cap-bits.length); for(var i=0;i<t;i++) bits.push(0);
+    while(bits.length%8) bits.push(0);
+    var dc=[]; for(var k=0;k<bits.length;k+=8){ var b=0; for(var q=0;q<8;q++) b=(b<<1)|bits[k+q]; dc.push(b); }
+    var pads=[0xEC,0x11], p=0; while(dc.length<dataCodewords(v)) dc.push(pads[p++%2]);
+    // split blocks
+    var m=M[v], nBlocks=m[2], ecLen=m[1]; var shortLen=Math.floor(dc.length/nBlocks), nLong=dc.length%nBlocks;
+    var blocks=[], ecb=[], pos=0;
+    for(var b2=0;b2<nBlocks;b2++){ var len=shortLen+(b2>=nBlocks-nLong?1:0); var blk=dc.slice(pos,pos+len); pos+=len; blocks.push(blk); ecb.push(rsEncode(blk,ecLen)); }
+    var out=[]; var maxLen=shortLen+(nLong?1:0);
+    for(var i2=0;i2<maxLen;i2++) blocks.forEach(function(bl){ if(i2<bl.length) out.push(bl[i2]); });
+    for(var i3=0;i3<ecLen;i3++) ecb.forEach(function(e){ out.push(e[i3]); });
+    return out;
+  }
+  function newMatrix(size){ var m=[]; for(var i=0;i<size;i++) m.push(new Array(size).fill(null)); return m; }
+  function drawFunction(m,v,reserved){
+    var size=m.length;
+    function finder(r,c){ for(var dr=-1;dr<=7;dr++) for(var dc=-1;dc<=7;dc++){ var rr=r+dr, cc=c+dc; if(rr<0||cc<0||rr>=size||cc>=size) continue;
+        var inF = dr>=0&&dr<=6&&dc>=0&&dc<=6; var dark = inF && (dr===0||dr===6||dc===0||dc===6||(dr>=2&&dr<=4&&dc>=2&&dc<=4));
+        m[rr][cc]=dark?1:0; reserved[rr][cc]=true; } }
+    finder(0,0); finder(0,size-7); finder(size-7,0);
+    for(var i=8;i<size-8;i++){ var d=(i%2===0)?1:0; m[6][i]=d; reserved[6][i]=true; m[i][6]=d; reserved[i][6]=true; }
+    var al=ALIGN[v];
+    for(var a=0;a<al.length;a++) for(var b=0;b<al.length;b++){ var r=al[a], c=al[b];
+      if((r<=8&&c<=8)||(r<=8&&c>=size-9)||(r>=size-9&&c<=8)) continue;
+      for(var dr=-2;dr<=2;dr++) for(var dc=-2;dc<=2;dc++){ m[r+dr][c+dc]=(Math.max(Math.abs(dr),Math.abs(dc))!==1)?1:0; reserved[r+dr][c+dc]=true; } }
+    // reserve format areas
+    for(var k=0;k<=8;k++){ if(k!==6){ reserved[8][k]=true; reserved[k][8]=true; } }
+    reserved[8][8]=true;
+    for(var k2=0;k2<8;k2++){ reserved[8][size-1-k2]=true; reserved[size-1-k2][8]=true; }
+    m[size-8][8]=1; reserved[size-8][8]=true; // dark module
+    if(v>=7){ for(var a2=0;a2<6;a2++) for(var b2=0;b2<3;b2++){ reserved[a2][size-11+b2]=true; reserved[size-11+b2][a2]=true; } }
+  }
+  function placeData(m,reserved,cw){
+    var size=m.length, bits=[]; cw.forEach(function(b){ for(var i=7;i>=0;i--) bits.push((b>>i)&1); });
+    var idx=0, up=true;
+    for(var col=size-1; col>0; col-=2){ if(col===6) col--;
+      for(var k=0;k<size;k++){ var row= up? size-1-k : k;
+        for(var c=0;c<2;c++){ var cc=col-c; if(!reserved[row][cc]){ m[row][cc]= idx<bits.length? bits[idx++] : 0; } } }
+      up=!up; }
+  }
+  function maskFn(k,r,c){ switch(k){ case 0: return (r+c)%2===0; case 1: return r%2===0; case 2: return c%3===0; case 3: return (r+c)%3===0;
+      case 4: return (Math.floor(r/2)+Math.floor(c/3))%2===0; case 5: return (r*c)%2+(r*c)%3===0; case 6: return ((r*c)%2+(r*c)%3)%2===0; default: return ((r+c)%2+(r*c)%3)%2===0; } }
+  function applyFormat(m,mask){
+    var size=m.length; var data=(0<<3)|mask; // level M = 00
+    var rem=data; for(var i=0;i<10;i++) rem=(rem<<1)^(((rem>>9)&1)*0x537);
+    var bits=((data<<10)|rem)^0x5412;
+    function bit(i){ return (bits>>i)&1; }
+    for(var i2=0;i2<=5;i2++) m[i2][8]=bit(i2);
+    m[7][8]=bit(6); m[8][8]=bit(7); m[8][7]=bit(8);
+    for(var i3=9;i3<15;i3++) m[8][14-i3]=bit(i3);
+    for(var i4=0;i4<8;i4++) m[8][size-1-i4]=bit(i4);
+    for(var i5=8;i5<15;i5++) m[size-15+i5][8]=bit(i5);
+    m[size-8][8]=1;
+  }
+  function applyVersion(m,v){ if(v<7) return; var size=m.length; var rem=v; for(var i=0;i<12;i++) rem=(rem<<1)^(((rem>>11)&1)*0x1f25); var bits=(v<<12)|rem;
+    for(var k=0;k<18;k++){ var b=(bits>>k)&1; var a=Math.floor(k/3), c=k%3; m[a][size-11+c]=b; m[size-11+c][a]=b; } }
+  function penalty(m){
+    var size=m.length, p=0, dark=0;
+    function line(get){ for(var a=0;a<size;a++){ var run=1, prev=get(a,0); var hist=[];
+        for(var b=1;b<size;b++){ var v=get(a,b); if(v===prev){ run++; } else { hist.push([prev,run]); prev=v; run=1; } } hist.push([prev,run]);
+        // N1
+        var s=hist.map(function(h){return h[1];}); for(var i=0;i<s.length;i++) if(s[i]>=5) p+=s[i]-2;
+        // N3: 1:1:3:1:1 with 4 light on either side
+        var seq=[]; hist.forEach(function(h){ seq.push(h); });
+        var colors=seq.map(function(h){return h[0];}), lens=seq.map(function(h){return h[1];});
+        for(var j=0;j+4<seq.length;j++){ if(colors[j]===1 && lens[j+1]===lens[j] && lens[j+2]===3*lens[j] && lens[j+3]===lens[j] && lens[j+4]===lens[j]){
+            var unit=lens[j]; var before = j>0? lens[j-1] : 0, after = j+5<seq.length? lens[j+5] : 0;
+            var edgeBefore = j===0, edgeAfter = j+5===seq.length;
+            if((before>=4*unit)||edgeBefore) { if(after>=4*unit||edgeAfter||before>=4*unit||edgeBefore) { if (before>=4*unit || after>=4*unit) p+=40; } }
+          } }
+      } }
+    line(function(a,b){return m[a][b];}); line(function(a,b){return m[b][a];});
+    for(var r=0;r<size-1;r++) for(var c=0;c<size-1;c++){ var v=m[r][c]; if(v===m[r][c+1]&&v===m[r+1][c]&&v===m[r+1][c+1]) p+=3; }
+    for(var r2=0;r2<size;r2++) for(var c2=0;c2<size;c2++) if(m[r2][c2]) dark++;
+    var total=size*size; var pct=dark*100/total; var k=Math.floor(Math.abs(pct-50)/5); p+=k*10;
+    return p;
+  }
+  function encode(text){
+    var bytes=utf8(text); var v=chooseVersion(bytes.length); if(!v) throw new Error('QR 內容太長 / QR payload too long');
+    var cw=makeCodewords(bytes,v); var size=17+4*v;
+    var base=newMatrix(size), reserved=[]; for(var i=0;i<size;i++) reserved.push(new Array(size).fill(false));
+    drawFunction(base,v,reserved); placeData(base,reserved,cw);
+    var best=null, bestP=Infinity, bestMask=0;
+    for(var mk=0;mk<8;mk++){ var m=base.map(function(r){return r.slice();});
+      for(var r=0;r<size;r++) for(var c=0;c<size;c++) if(!reserved[r][c] && maskFn(mk,r,c)) m[r][c]^=1;
+      applyFormat(m,mk); applyVersion(m,v);
+      var p=penalty(m); if(p<bestP){ bestP=p; best=m; bestMask=mk; } }
+    return { version:v, size:size, mask:bestMask, modules:best };
+  }
+  function toSVG(text, opts){ opts=opts||{}; var q=encode(text); var quiet=opts.quiet==null?4:opts.quiet; var n=q.size+quiet*2;
+    var d=''; for(var r=0;r<q.size;r++) for(var c=0;c<q.size;c++) if(q.modules[r][c]) d+='M'+(c+quiet)+' '+(r+quiet)+'h1v1h-1z';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+n+' '+n+'" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="'+n+'" height="'+n+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+  }
+  return { encode: encode, toSVG: toSVG, utf8: utf8 };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = GFTQR;
+
+</script>
+<script>
+(function () {
+'use strict';
+var C = GFTCore, Q = GFTQR;
+var $ = function (id) { return document.getElementById(id); };
+var PREFIX = 'gft.offline.';
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function r2(x, d) { return isFinite(x) ? C.round(x, d == null ? 1 : d).toLocaleString('en-US') : '—'; }
+function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+var storageOK = true;
+function load(key, def) { try { var s = localStorage.getItem(PREFIX + key); return s ? JSON.parse(s) : def; } catch (e) { return def; } }
+function save(key, val) { try { localStorage.setItem(PREFIX + key, JSON.stringify(val)); storageOK = true; return true; } catch (e) { storageOK = false; alert('無法寫入本機儲存（可能是無痕模式或空間不足），請匯出備份。'); return false; } }
+function download(name, text, mime) {
+  var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav.tabs button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('nav.tabs button').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    document.querySelectorAll('section.tool').forEach(function (s) { s.classList.toggle('active', s.id === 'tab-' + b.dataset.tab); });
+    try { localStorage.setItem(PREFIX + 'tab', b.dataset.tab); } catch (e) {}
+    window.scrollTo(0, 0);
+  });
+});
+(function () { var t = null; try { t = localStorage.getItem(PREFIX + 'tab'); } catch (e) {} var b = t && document.querySelector('nav.tabs button[data-tab="' + t + '"]'); if (b) b.click(); })();
+
+/* ================= 1. LINE BALANCING ================= */
+var lb = load('balance', null) || { shiftMin: 480, targetQty: 600, samUnit: 'sec', stations: C.POLO_EXAMPLE.map(function (s) { return Object.assign({}, s); }) };
+function lbRenderTable() {
+  $('lbShift').value = lb.shiftMin; $('lbTarget').value = lb.targetQty; $('lbUnit').value = lb.samUnit;
+  var tb = $('lbTable').querySelector('tbody');
+  tb.innerHTML = lb.stations.map(function (s, i) {
+    return '<tr><td>' + (i + 1) + '</td><td><input data-i="' + i + '" data-f="name" value="' + esc(s.name) + '" style="min-width:150px"></td>' +
+      '<td><input data-i="' + i + '" data-f="sam" type="number" inputmode="decimal" step="0.1" value="' + esc(s.sam) + '"></td>' +
+      '<td><input data-i="' + i + '" data-f="ops" type="number" inputmode="numeric" min="1" step="1" value="' + esc(s.ops) + '"></td>' +
+      '<td><button class="btn danger small" data-del="' + i + '">刪</button></td></tr>';
+  }).join('') || '<tr><td colspan="5" class="muted">尚無站點，請按「新增站點」或載入範例。</td></tr>';
+}
+function lbCalc() {
+  save('balance', lb);
+  var res = C.lineBalance(lb), out = $('lbOut');
+  // clear highlight
+  $('lbTable').querySelectorAll('tbody tr').forEach(function (tr) { tr.classList.remove('bn'); });
+  if (!res.ok) { out.innerHTML = '<p class="note">' + esc(res.errors.join('；')) + '</p>'; return; }
+  res.stations.forEach(function (s) { if (s.isBottleneck) { var tr = $('lbTable').querySelector('tbody tr:nth-child(' + (s.idx + 1) + ')'); if (tr) tr.classList.add('bn'); } });
+  var unitLabel = lb.samUnit === 'min' ? '分' : '秒';
+  var h = '<div class="kpis">' +
+    kpi('節拍時間 Takt', r2(res.taktSec) + ' 秒') +
+    kpi('瓶頸站 Bottleneck', esc(res.bottlenecks.join('、')), true) +
+    kpi('瓶頸週期', r2(res.bottleneckCycle) + ' 秒') +
+    kpi('預估小時產量', r2(res.hourlyOutput) + ' 件') +
+    kpi('預估日產量', r2(res.dailyOutput, 0) + ' 件', !res.meetsTarget) +
+    kpi('平衡率 Line Eff.', r2(res.balanceEff) + ' %') +
+    kpi('平衡損失 Balance Loss', r2(res.balanceLoss) + ' %') +
+    kpi('總人數 / 總 SAM', res.totalOps + ' 人 / ' + r2(lb.samUnit === 'min' ? res.totalSamSec / 60 : res.totalSamSec) + ' ' + unitLabel) +
+    kpi('理論最少人數', r2(res.theoreticalOps, 2) + ' 人') +
+    '</div>';
+  h += '<div class="tablewrap"><table><thead><tr><th>#</th><th>站點</th><th>SAM(' + unitLabel + ')</th><th>人數</th><th>週期(秒)</th><th>佔節拍</th><th>達節拍最少人數</th><th>狀態</th></tr></thead><tbody>' +
+    res.stations.map(function (s) {
+      return '<tr' + (s.isBottleneck ? ' class="bn"' : '') + '><td>' + (s.idx + 1) + '</td><td>' + esc(s.name) + '</td><td>' + esc(s.sam) + '</td><td>' + s.ops + '</td><td>' + r2(s.cycle) + '</td><td>' + r2(s.utilVsTakt, 0) + '%</td><td>' + s.minOpsForTakt + '</td><td>' +
+        (s.isBottleneck ? '🔴 瓶頸' : '') + (s.overTakt ? ' ⚠ 超過節拍' : '') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  h += '<h3>Pitch 圖（山積表）<span class="tri"> — 各站週期時間 vs 節拍時間</span></h3><div class="chart">' + pitchSVG(res) + '</div>';
+  h += '<h3>建議</h3><ul class="tips">' + res.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+  out.innerHTML = h;
+}
+function kpi(label, val, bad) { return '<div class="kpi' + (bad ? ' bad' : '') + '"><small>' + label + '</small><b>' + val + '</b></div>'; }
+function pitchSVG(res) {
+  var st = res.stations, n = st.length;
+  var W = Math.max(360, 70 + n * 64), H = 300, L = 48, R = 16, T = 26, B = 78;
+  var maxV = Math.max(res.taktSec, res.bottleneckCycle) * 1.18;
+  var pw = W - L - R, ph = H - T - B, bw = Math.min(44, pw / n * 0.66);
+  var y = function (v) { return T + ph - v / maxV * ph; };
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pitch 圖" font-family="sans-serif" font-size="11">';
+  var steps = 4;
+  for (var g = 0; g <= steps; g++) { var v = maxV * g / steps, yy = y(v); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e2e5e0"/><text x="' + (L - 4) + '" y="' + (yy + 4) + '" text-anchor="end" fill="#5d6b73">' + Math.round(v) + '</text>'; }
+  s += '<text transform="translate(12,' + (T + ph / 2) + ') rotate(-90)" text-anchor="middle" fill="#5d6b73">週期時間（秒）</text>';
+  st.forEach(function (x, i) {
+    var cx = L + pw / n * (i + 0.5), yy = y(x.cycle);
+    var col = x.isBottleneck ? '#c0392b' : x.overTakt ? '#e67e22' : '#1f4e79';
+    s += '<rect x="' + (cx - bw / 2) + '" y="' + yy + '" width="' + bw + '" height="' + (T + ph - yy) + '" fill="' + col + '" rx="3"/>';
+    s += '<text x="' + cx + '" y="' + (yy - 4) + '" text-anchor="middle" fill="#1d2327">' + C.round(x.cycle, 1) + '</text>';
+    if (x.isBottleneck) s += '<text x="' + cx + '" y="' + (yy - 17) + '" text-anchor="middle" fill="#c0392b" font-weight="bold">瓶頸</text>';
+    var nm = x.name.length > 9 ? x.name.slice(0, 9) + '…' : x.name;
+    s += '<text transform="translate(' + cx + ',' + (T + ph + 12) + ') rotate(35)" fill="#1d2327">' + esc((i + 1) + '. ' + nm) + '</text>';
+  });
+  var ty = y(res.taktSec);
+  s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ty + '" y2="' + ty + '" stroke="#d00" stroke-width="2" stroke-dasharray="7 5"/>';
+  s += '<text x="' + (W - R) + '" y="' + (ty - 5) + '" text-anchor="end" fill="#d00" font-weight="bold">節拍 Takt ' + C.round(res.taktSec, 1) + ' 秒</text>';
+  s += '</svg>';
+  return s;
+}
+$('lbTable').addEventListener('input', function (e) {
+  var t = e.target; if (t.dataset.i == null) return;
+  var s = lb.stations[+t.dataset.i]; if (!s) return;
+  s[t.dataset.f] = t.dataset.f === 'name' ? t.value : t.value;
+  lbCalc();
+});
+$('lbTable').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-del]'); if (!b) return;
+  lb.stations.splice(+b.dataset.del, 1); lbRenderTable(); lbCalc();
+});
+['lbShift', 'lbTarget', 'lbUnit'].forEach(function (id) { $(id).addEventListener('input', function () { lb.shiftMin = $('lbShift').value; lb.targetQty = $('lbTarget').value; lb.samUnit = $('lbUnit').value; lbCalc(); }); });
+$('lbExample').addEventListener('click', function () { lb.samUnit = 'sec'; lb.stations = C.POLO_EXAMPLE.map(function (s) { return Object.assign({}, s); }); lbRenderTable(); lbCalc(); });
+$('lbAdd').addEventListener('click', function () { lb.stations.push({ name: '新站點 ' + (lb.stations.length + 1), sam: '', ops: 1 }); lbRenderTable(); lbCalc(); });
+$('lbClear').addEventListener('click', function () { if (confirm('清空所有站點？')) { lb.stations = []; lbRenderTable(); lbCalc(); } });
+lbRenderTable(); lbCalc();
+
+/* ================= 2. HOURLY ================= */
+var hrList = load('hourly', []);
+var hr = load('hourlyDraft', null) || newBoard();
+function newBoard() { return { id: uid(), date: today(), line: 'L01', style: 'STYLE-001', operators: 20, samMin: 12, targetHourly: 80, slots: C.defaultSlots('08:00', '17:00') }; }
+function hrFillForm() { $('hrDate').value = hr.date; $('hrLine').value = hr.line; $('hrStyle').value = hr.style; $('hrOps').value = hr.operators; $('hrSam').value = hr.samMin; $('hrTarget').value = hr.targetHourly; }
+function hrReadForm() { hr.date = $('hrDate').value; hr.line = $('hrLine').value; hr.style = $('hrStyle').value; hr.operators = $('hrOps').value; hr.samMin = $('hrSam').value; hr.targetHourly = $('hrTarget').value; }
+function lightDot(l) { return '<span class="light ' + (l || 'none') + '" title="' + (l || '') + '"></span>'; }
+function hrRender() {
+  hrReadForm();
+  var res = C.hourlyBoard(hr);
+  $('hrTable').querySelector('tbody').innerHTML = hr.slots.map(function (s, i) {
+    var r = res.rows[i];
+    return '<tr><td><input data-i="' + i + '" data-f="label" value="' + esc(s.label) + '" style="min-width:96px"></td>' +
+      '<td><input data-i="' + i + '" data-f="output" type="number" inputmode="numeric" value="' + esc(s.output) + '"></td>' +
+      '<td><input data-i="' + i + '" data-f="defects" type="number" inputmode="numeric" value="' + esc(s.defects) + '"></td>' +
+      '<td>' + (r.recorded ? r2(r.achieve, 1) + '%' : '—') + '</td><td>' + (r.recorded ? r2(r.eff, 1) + '%' : '—') + '</td><td>' + r.cum + '</td><td>' + lightDot(r.light) + '</td>' +
+      '<td><input data-i="' + i + '" data-f="note" value="' + esc(s.note) + '" style="min-width:120px"></td>' +
+      '<td><button class="btn danger small" data-del="' + i + '">刪</button></td></tr>';
+  }).join('');
+  $('hrKpi').innerHTML = kpi('累計產出', res.totalOutput + ' 件') + kpi('累計目標', r2(res.cumTarget, 0) + ' 件') +
+    kpi('累計達成率', r2(res.cumAchieve, 1) + ' % ' + lightDot(res.light)) + kpi('平均效率', r2(res.avgEff, 1) + ' %') +
+    kpi('不良數 / 不良率', res.totalDefects + ' / ' + r2(res.defectRate, 2) + '%') + kpi('投入工時', r2(res.inputMin / 60, 2) + ' 人·時');
+  save('hourlyDraft', hr);
+  hrRenderSaved();
+}
+function hrRenderSaved() {
+  $('hrSaved').querySelector('tbody').innerHTML = hrList.slice().sort(function (a, b) { return (b.date + b.line).localeCompare(a.date + a.line); }).map(function (b) {
+    var res = C.hourlyBoard(b);
+    return '<tr><td>' + esc(b.date) + '</td><td>' + esc(b.line) + '</td><td>' + esc(b.style) + '</td><td>' + res.totalOutput + '</td><td>' + r2(res.avgEff, 1) + '%</td><td>' +
+      '<button class="btn sec small" data-open="' + b.id + '">開啟</button><button class="btn danger small" data-rm="' + b.id + '">刪除</button></td></tr>';
+  }).join('') || '<tr><td colspan="6" class="muted">尚無儲存紀錄</td></tr>';
+}
+$('hrTable').addEventListener('input', function (e) { var t = e.target; if (t.dataset.i == null) return; hr.slots[+t.dataset.i][t.dataset.f] = t.value; hrRender(); });
+$('hrTable').addEventListener('click', function (e) { var b = e.target.closest('button[data-del]'); if (!b) return; hr.slots.splice(+b.dataset.del, 1); hrRender(); });
+['hrDate', 'hrLine', 'hrStyle', 'hrOps', 'hrSam', 'hrTarget'].forEach(function (id) { $(id).addEventListener('input', hrRender); });
+$('hrRebuild').addEventListener('click', function () {
+  if (hr.slots.some(function (s) { return s.output !== '' && s.output != null; }) && !confirm('重建會清掉目前時段的數字，確定？')) return;
+  hr.slots = C.defaultSlots($('hrStart').value || '08:00', $('hrEnd').value || '17:00'); hrRender();
+});
+$('hrAddSlot').addEventListener('click', function () { hr.slots.push({ label: '', minutes: 60, output: '', defects: '', note: '' }); hrRender(); });
+$('hrSave').addEventListener('click', function () {
+  hrReadForm();
+  var i = hrList.findIndex(function (b) { return b.id === hr.id; });
+  var copy = JSON.parse(JSON.stringify(hr));
+  if (i >= 0) hrList[i] = copy; else hrList.push(copy);
+  if (save('hourly', hrList)) { hrRenderSaved(); alert('已儲存 ' + hr.date + ' ' + hr.line); }
+});
+$('hrNew').addEventListener('click', function () { hr = newBoard(); hrFillForm(); hrRender(); });
+$('hrSaved').addEventListener('click', function (e) {
+  var o = e.target.closest('button[data-open]'), d = e.target.closest('button[data-rm]');
+  if (o) { var b = hrList.find(function (x) { return x.id === o.dataset.open; }); if (b) { hr = JSON.parse(JSON.stringify(b)); hrFillForm(); hrRender(); window.scrollTo(0, 0); } }
+  if (d && confirm('刪除這筆紀錄？')) { hrList = hrList.filter(function (x) { return x.id !== d.dataset.rm; }); save('hourly', hrList); hrRenderSaved(); }
+});
+function hourlyCSVRows(list) {
+  var rows = [['日期 Date', '產線 Line', '款號 Style', '人數 Operators', 'SAM(分)', '目標時產量 Target/h', '時段 Slot', '實際產出 Output', '不良數 Defects', '達成率 Achieve%', '效率 Eff%', '累計產出 Cum', '燈號 Light', '備註 Note']];
+  list.forEach(function (b) {
+    var res = C.hourlyBoard(b);
+    b.slots.forEach(function (s, i) {
+      var r = res.rows[i];
+      rows.push([b.date, b.line, b.style, b.operators, b.samMin, b.targetHourly, s.label, s.output, s.defects, r.recorded && isFinite(r.achieve) ? C.round(r.achieve, 1) : '', r.recorded && isFinite(r.eff) ? C.round(r.eff, 1) : '', r.cum, r.recorded ? r.light : '', s.note]);
+    });
+    rows.push([b.date, b.line, b.style, b.operators, b.samMin, b.targetHourly, '合計 Total', res.totalOutput, res.totalDefects, isFinite(res.cumAchieve) ? C.round(res.cumAchieve, 1) : '', isFinite(res.avgEff) ? C.round(res.avgEff, 1) : '', res.totalOutput, res.light, '']);
+  });
+  return rows;
+}
+$('hrCsv').addEventListener('click', function () {
+  hrReadForm();
+  var list = hrList.slice();
+  if (!list.some(function (b) { return b.id === hr.id; })) list.push(hr);
+  download('hourly_output_' + (hr.date || today()) + '.csv', C.toCSV(hourlyCSVRows(list)), 'text/csv;charset=utf-8');
+});
+hrFillForm(); hrRender();
+
+/* ================= 3. AQL ================= */
+var DEF_DEFAULT = [
+  { name: '斷針殘留', en: 'Needle fragment', id: 'Sisa jarum patah', cls: 'critical' },
+  { name: '破損／破洞', en: 'Hole / damage', id: 'Berlubang / rusak', cls: 'critical' },
+  { name: '跳針', en: 'Skip stitch', id: 'Jahitan loncat', cls: 'major' },
+  { name: '斷線', en: 'Broken stitch', id: 'Jahitan putus', cls: 'major' },
+  { name: '爆縫／開縫', en: 'Open seam', id: 'Jahitan jebol', cls: 'major' },
+  { name: '污漬', en: 'Stain / dirty', id: 'Noda / kotor', cls: 'major' },
+  { name: '尺寸超差', en: 'Measurement out of tolerance', id: 'Ukuran di luar toleransi', cls: 'major' },
+  { name: '色差', en: 'Shade variation', id: 'Beda warna', cls: 'major' },
+  { name: '車縫歪斜', en: 'Crooked / twisted seam', id: 'Jahitan miring / melintir', cls: 'major' },
+  { name: '鈕扣不良', en: 'Defective button', id: 'Kancing rusak', cls: 'major' },
+  { name: '拉鍊不良', en: 'Defective zipper', id: 'Resleting rusak', cls: 'major' },
+  { name: '起縐', en: 'Puckering', id: 'Kerutan', cls: 'minor' },
+  { name: '線頭未剪', en: 'Uncut thread end', id: 'Sisa benang', cls: 'minor' },
+  { name: '針距不良', en: 'Uneven stitch density', id: 'Jarak jahitan tidak rata', cls: 'minor' }
+];
+var defTypes = load('defectTypes', null) || DEF_DEFAULT.map(function (d) { return Object.assign({ key: uid() }, d); });
+var aqList = load('aql', []);
+function newInsp() { var counts = {}; return { id: uid(), date: today(), style: 'STYLE-001 / PO-001', lot: 3200, level: 'II', majorAql: '2.5', minorAql: '4.0', inspector: '', note: '', counts: counts }; }
+var aq = load('aqlDraft', null) || newInsp();
+['aqMaj', 'aqMin'].forEach(function (id, k) { $(id).innerHTML = C.AQLS.map(function (a) { return '<option value="' + a + '"' + (a === (k ? '4.0' : '2.5') ? ' selected' : '') + '>' + a + '</option>'; }).join(''); });
+function aqFill() { $('aqDate').value = aq.date; $('aqStyle').value = aq.style; $('aqLot').value = aq.lot; $('aqLevel').value = aq.level; $('aqMaj').value = aq.majorAql; $('aqMin').value = aq.minorAql; $('aqInspector').value = aq.inspector || ''; $('aqNote').value = aq.note || ''; }
+function aqRead() { aq.date = $('aqDate').value; aq.style = $('aqStyle').value; aq.lot = $('aqLot').value; aq.level = $('aqLevel').value; aq.majorAql = $('aqMaj').value; aq.minorAql = $('aqMin').value; aq.inspector = $('aqInspector').value; aq.note = $('aqNote').value; }
+function aqTotals() { var t = { critical: 0, major: 0, minor: 0 }; defTypes.forEach(function (d) { t[d.cls] += C.num(aq.counts[d.key]) || 0; }); return t; }
+function planText(p, label) {
+  if (!p.ok) return '<p class="note">' + esc(label + '：' + p.error) + '</p>';
+  var arrow = p.arrow === 'down' ? '（↓ 向下箭頭，改用 ' + p.usedLetter + ' 列）' : p.arrow === 'up' ? '（↑ 向上箭頭，改用 ' + p.usedLetter + ' 列）' : '';
+  return '<tr><td>' + label + ' AQL ' + p.aql + '</td><td>' + p.code + arrow + '</td><td>' + p.sample + (p.fullInspection ? '（樣本 ≥ 批量，全檢）' : '') + '</td><td>' + p.ac + '</td><td>' + p.re + '</td></tr>';
+}
+function aqRender(keepDefects) {
+  aqRead();
+  var mp = C.aqlPlan(aq.lot, aq.level, aq.majorAql), np = C.aqlPlan(aq.lot, aq.level, aq.minorAql);
+  var code = C.codeLetter(aq.lot, aq.level);
+  $('aqPlan').innerHTML = !code ? '<p class="note">批量需為 2 以上的整數。</p>' :
+    '<div class="tablewrap"><table><thead><tr><th>項目</th><th>樣本字碼 Code</th><th>抽樣數 n</th><th>Ac 允收</th><th>Re 拒收</th></tr></thead><tbody>' +
+    '<tr><td>批量 ' + esc(aq.lot) + '，一般水準 ' + esc(aq.level) + '</td><td>' + code + '</td><td>' + C.SAMPLE_N[code] + '（表定）</td><td>—</td><td>—</td></tr>' +
+    planText(mp, 'Major') + planText(np, 'Minor') + '<tr><td>Critical</td><td colspan="4">約定 0 允收：出現 1 個即 FAIL（合約條件）</td></tr></tbody></table></div>' +
+    (mp.ok && np.ok && mp.sample !== np.sample ? '<p class="note">Major 與 Minor 因箭頭規則對應不同樣本數（' + mp.sample + ' 與 ' + np.sample + '），實務上通常抽兩者較大的數量，並依各自計畫判定。</p>' : '');
+  if (!keepDefects) renderDefects();
+  var t = aqTotals();
+  var v = mp.ok && np.ok ? C.inspectionVerdict({ critical: t.critical, major: t.major, minor: t.minor, majorPlan: mp, minorPlan: np }) : null;
+  $('aqVerdict').innerHTML = '<div class="kpis">' + kpi('Critical', t.critical, t.critical > 0) + kpi('Major（Re ' + (mp.ok ? mp.re : '—') + '）', t.major, mp.ok && t.major >= mp.re) + kpi('Minor（Re ' + (np.ok ? np.re : '—') + '）', t.minor, np.ok && t.minor >= np.re) + '</div>' +
+    (v ? '<div class="verdict ' + v.verdict + '">' + v.verdict + '</div> <span class="muted">' + esc(v.reasons.join('；') || '各類缺點皆在允收範圍內') + '</span>' : '');
+  aq._last = { mp: mp, np: np, t: t, v: v };
+  save('aqlDraft', aq);
+  aqRenderSaved();
+}
+function renderDefects() {
+  var groups = [['critical', 'Critical 致命'], ['major', 'Major 嚴重'], ['minor', 'Minor 輕微']];
+  $('aqDefects').innerHTML = groups.map(function (g) {
+    var items = defTypes.filter(function (d) { return d.cls === g[0]; });
+    return '<h3>' + g[1] + '</h3><div class="defects">' + (items.map(function (d) {
+      var c = C.num(aq.counts[d.key]) || 0;
+      return '<div class="def cls-' + d.cls + '"><div class="nm">' + esc(d.name) + '<small>' + esc(d.en || '') + (d.id ? ' / ' + esc(d.id) : '') + '</small>' +
+        '<select data-cls="' + d.key + '" style="width:auto;padding:2px 4px;font-size:.78rem;margin-top:2px">' + ['critical', 'major', 'minor'].map(function (x) { return '<option' + (x === d.cls ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
+        '<button data-dec="' + d.key + '" aria-label="減">－</button><span class="cnt">' + c + '</span><button data-inc="' + d.key + '" aria-label="加">＋</button>' +
+        (d.custom ? '<button class="btn danger small" data-rmtype="' + d.key + '">✕</button>' : '') + '</div>';
+    }).join('') || '<span class="muted">（無）</span>') + '</div>';
+  }).join('');
+}
+$('aqDefects').addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.inc) aq.counts[b.dataset.inc] = (C.num(aq.counts[b.dataset.inc]) || 0) + 1;
+  else if (b.dataset.dec) aq.counts[b.dataset.dec] = Math.max(0, (C.num(aq.counts[b.dataset.dec]) || 0) - 1);
+  else if (b.dataset.rmtype) { if (!confirm('刪除這個自訂瑕疵項目？')) return; defTypes = defTypes.filter(function (d) { return d.key !== b.dataset.rmtype; }); delete aq.counts[b.dataset.rmtype]; save('defectTypes', defTypes); }
+  else return;
+  renderDefects(); aqRender(true);
+});
+$('aqDefects').addEventListener('change', function (e) {
+  var s = e.target.closest('select[data-cls]'); if (!s) return;
+  var d = defTypes.find(function (x) { return x.key === s.dataset.cls; }); if (d) { d.cls = s.value; save('defectTypes', defTypes); renderDefects(); aqRender(true); }
+});
+$('aqAddDef').addEventListener('click', function () {
+  var nm = $('aqNewName').value.trim(); if (!nm) return;
+  defTypes.push({ key: uid(), name: nm, en: '', id: '', cls: $('aqNewCls').value, custom: true }); save('defectTypes', defTypes); $('aqNewName').value = ''; renderDefects(); aqRender(true);
+});
+$('aqResetDef').addEventListener('click', function () { aq.counts = {}; renderDefects(); aqRender(true); });
+['aqDate', 'aqStyle', 'aqLot', 'aqLevel', 'aqMaj', 'aqMin', 'aqInspector', 'aqNote'].forEach(function (id) { $(id).addEventListener('input', function () { aqRender(true); }); });
+function snapshot() {
+  aqRead(); var L = aq._last;
+  return { id: aq.id, date: aq.date, style: aq.style, lot: aq.lot, level: aq.level, majorAql: aq.majorAql, minorAql: aq.minorAql, inspector: aq.inspector, note: aq.note,
+    counts: JSON.parse(JSON.stringify(aq.counts)), types: JSON.parse(JSON.stringify(defTypes)), critical: L.t.critical, major: L.t.major, minor: L.t.minor,
+    mp: L.mp, np: L.np, verdict: L.v ? L.v.verdict : '—', reasons: L.v ? L.v.reasons : [] };
+}
+$('aqSave').addEventListener('click', function () {
+  var s = snapshot(); if (!s.mp.ok || !s.np.ok) { alert('請先輸入有效批量'); return; }
+  var i = aqList.findIndex(function (x) { return x.id === s.id; }); if (i >= 0) aqList[i] = s; else aqList.push(s);
+  if (save('aql', aqList)) { aqRenderSaved(); alert('已儲存檢驗紀錄：' + s.verdict); }
+});
+$('aqNew').addEventListener('click', function () { aq = newInsp(); aqFill(); renderDefects(); aqRender(true); });
+function aqRenderSaved() {
+  $('aqSaved').querySelector('tbody').innerHTML = aqList.slice().reverse().map(function (s) {
+    return '<tr><td>' + esc(s.date) + '</td><td>' + esc(s.style) + '</td><td>' + esc(s.lot) + '</td><td>' + s.critical + ' / ' + s.major + ' / ' + s.minor + '</td><td><b style="color:' + (s.verdict === 'PASS' ? '#1e8449' : '#c0392b') + '">' + esc(s.verdict) + '</b></td><td>' +
+      '<button class="btn sec small" data-open="' + s.id + '">開啟</button><button class="btn sec small" data-pr="' + s.id + '">列印</button><button class="btn danger small" data-rm="' + s.id + '">刪除</button></td></tr>';
+  }).join('') || '<tr><td colspan="6" class="muted">尚無歷史紀錄</td></tr>';
+}
+function loadSnap(s) {
+  aq = { id: s.id, date: s.date, style: s.style, lot: s.lot, level: s.level, majorAql: s.majorAql, minorAql: s.minorAql, inspector: s.inspector, note: s.note, counts: JSON.parse(JSON.stringify(s.counts || {})) };
+  if (s.types) { s.types.forEach(function (t) { if (!defTypes.some(function (d) { return d.key === t.key; })) defTypes.push(t); }); save('defectTypes', defTypes); }
+  aqFill(); renderDefects(); aqRender(true);
+}
+$('aqSaved').addEventListener('click', function (e) {
+  var o = e.target.closest('button[data-open]'), p = e.target.closest('button[data-pr]'), d = e.target.closest('button[data-rm]');
+  if (o) { var s = aqList.find(function (x) { return x.id === o.dataset.open; }); if (s) { loadSnap(s); window.scrollTo(0, 0); } }
+  if (p) { var s2 = aqList.find(function (x) { return x.id === p.dataset.pr; }); if (s2) { loadSnap(s2); printReport(); } }
+  if (d && confirm('刪除這筆檢驗紀錄？')) { aqList = aqList.filter(function (x) { return x.id !== d.dataset.rm; }); save('aql', aqList); aqRenderSaved(); }
+});
+function planCell(p) { return p && p.ok ? 'n=' + p.sample + '，Ac ' + p.ac + ' / Re ' + p.re + (p.arrow ? '（' + (p.arrow === 'down' ? '↓' : '↑') + '→' + p.usedLetter + '）' : '') : '—'; }
+function printReport() {
+  var s = snapshot();
+  var rows = (s.types || defTypes).map(function (d) { return { d: d, c: C.num(s.counts[d.key]) || 0 }; }).filter(function (x) { return x.c > 0; });
+  $('printArea').innerHTML = '<h1>成品抽檢報告 Final Inspection Report</h1><p>Laporan Inspeksi Akhir · ANSI/ASQ Z1.4 正常一次抽樣</p>' +
+    '<table><tbody>' +
+    '<tr><th>檢驗日期 Date</th><td>' + esc(s.date) + '</td><th>款號／PO Style/PO</th><td>' + esc(s.style) + '</td></tr>' +
+    '<tr><th>批量 Lot size</th><td>' + esc(s.lot) + '</td><th>檢驗水準 Level</th><td>General ' + esc(s.level) + '（字碼 ' + esc(C.codeLetter(s.lot, s.level) || '—') + '）</td></tr>' +
+    '<tr><th>Major AQL ' + esc(s.majorAql) + '</th><td>' + planCell(s.mp) + '</td><th>Minor AQL ' + esc(s.minorAql) + '</th><td>' + planCell(s.np) + '</td></tr>' +
+    '<tr><th>檢驗員 Inspector</th><td>' + esc(s.inspector) + '</td><th>Critical</th><td>0 允收</td></tr></tbody></table>' +
+    '<h3>瑕疵紀錄 Defects found</h3><table><thead><tr><th>瑕疵 Defect</th><th>English</th><th>分類 Class</th><th>數量 Qty</th></tr></thead><tbody>' +
+    (rows.map(function (x) { return '<tr><td>' + esc(x.d.name) + '</td><td>' + esc(x.d.en || '') + '</td><td>' + x.d.cls + '</td><td>' + x.c + '</td></tr>'; }).join('') || '<tr><td colspan="4">未發現瑕疵 No defects found</td></tr>') +
+    '</tbody></table>' +
+    '<h3>判定 Result</h3><table><thead><tr><th>Critical</th><th>Major</th><th>Minor</th><th>判定 Verdict</th></tr></thead><tbody><tr><td>' + s.critical + '</td><td>' + s.major + '</td><td>' + s.minor + '</td><td><b>' + esc(s.verdict) + '</b>' + (s.reasons.length ? '（' + esc(s.reasons.join('；')) + '）' : '') + '</td></tr></tbody></table>' +
+    '<p>備註 Note：' + esc(s.note || '') + '</p>' +
+    '<table class="sign"><tbody><tr><th>檢驗員 Inspector</th><td></td><th>品管主管 QC Supervisor</th><td></td><th>廠方 Factory</th><td></td></tr></tbody></table>' +
+    '<p style="font-size:9pt;color:#555">本報告由離線工具產生；抽樣計畫依 ANSI/ASQ Z1.4-2003 正常一次抽樣，合約以訂單標準與買方手冊為準。</p>';
+  doPrint('print-report');
+}
+function doPrint(cls) {
+  document.body.classList.remove('print-report', 'print-labels'); document.body.classList.add(cls);
+  var clean = function () { document.body.classList.remove('print-report', 'print-labels'); window.removeEventListener('afterprint', clean); };
+  window.addEventListener('afterprint', clean);
+  setTimeout(function () { window.print(); }, 50);
+}
+$('aqPrint').addEventListener('click', printReport);
+aqFill(); renderDefects(); aqRender(true);
+
+/* ================= 4. INVENTORY ================= */
+var rolls = load('rolls', []);
+var editId = null;
+function ivForm() { return { roll: $('ivRoll').value.trim(), dyeLot: $('ivDye').value.trim(), item: $('ivItem').value.trim(), spec: $('ivSpec').value.trim(), qty: $('ivQty').value, unit: $('ivUnit').value, location: $('ivLoc').value.trim(), note: $('ivNote').value.trim() }; }
+function ivSetForm(r) { $('ivRoll').value = r.roll || ''; $('ivDye').value = r.dyeLot || ''; $('ivItem').value = r.item || ''; $('ivSpec').value = r.spec || ''; $('ivQty').value = r.qty == null ? '' : r.qty; $('ivUnit').value = r.unit || 'yd'; $('ivLoc').value = r.location || ''; $('ivNote').value = r.note || ''; ivConv(); }
+function ivConv() {
+  var q = C.num($('ivQty').value), u = $('ivUnit').value;
+  $('ivConv').textContent = isFinite(q) ? '換算：' + C.round(C.toYards(q, u), 2) + ' 碼 yd ＝ ' + C.round(C.toMeters(q, u), 2) + ' 公尺 m（1 yd = 0.9144 m）' : '換算：—（1 yd = 0.9144 m）';
+}
+$('ivQty').addEventListener('input', ivConv); $('ivUnit').addEventListener('change', ivConv);
+function ivFiltered() {
+  var q = $('ivSearch').value.trim().toLowerCase(), lf = $('ivLocFilter').value, df = $('ivDyeFilter').value;
+  return rolls.filter(function (r) {
+    if (lf && r.location !== lf) return false;
+    if (df && r.dyeLot !== df) return false;
+    if (!q) return true;
+    return [r.roll, r.dyeLot, r.item, r.spec, r.location, r.note].some(function (x) { return String(x || '').toLowerCase().indexOf(q) >= 0; });
+  });
+}
+function fillSelect(sel, values, allLabel) {
+  var cur = sel.value; sel.innerHTML = '<option value="">' + allLabel + '</option>' + values.map(function (v) { return '<option' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
+}
+function ivRender() {
+  var uniq = function (k) { return Array.from(new Set(rolls.map(function (r) { return r[k]; }).filter(Boolean))).sort(); };
+  fillSelect($('ivLocFilter'), uniq('location'), '全部儲位'); fillSelect($('ivDyeFilter'), uniq('dyeLot'), '全部缸號');
+  var list = ivFiltered(), t = C.inventoryTotals(list);
+  $('ivKpi').innerHTML = kpi('捲數 Rolls（篩選後）', t.rolls + ' / 全部 ' + rolls.length) + kpi('總碼數 Total yd', r2(t.yards, 2)) + kpi('總公尺 Total m', r2(t.meters, 2));
+  $('ivTable').querySelector('tbody').innerHTML = list.map(function (r) {
+    var yd = C.toYards(r.qty, r.unit);
+    return '<tr><td>' + esc(r.roll) + '</td><td>' + esc(r.dyeLot) + '</td><td>' + esc(r.item) + '</td><td>' + esc(r.spec) + '</td><td>' + r2(yd, 2) + '</td><td>' + r2(yd * C.YD_M, 2) + '</td><td>' + esc(r.location) + '</td><td>' + esc(r.note) + '</td>' +
+      '<td style="white-space:nowrap"><button class="btn sec small" data-qr="' + r.id + '">QR</button><button class="btn sec small" data-edit="' + r.id + '">編輯</button><button class="btn danger small" data-rm="' + r.id + '">刪</button></td></tr>';
+  }).join('') || '<tr><td colspan="9" class="muted">沒有符合的資料</td></tr>';
+}
+$('ivSave').addEventListener('click', function () {
+  var f = ivForm();
+  if (!f.roll) { alert('請輸入捲號／批號'); return; }
+  if (f.qty !== '' && !(C.num(f.qty) >= 0)) { alert('數量需為 0 以上的數字'); return; }
+  if (editId) { var i = rolls.findIndex(function (r) { return r.id === editId; }); if (i >= 0) rolls[i] = Object.assign({ id: editId }, f); }
+  else {
+    var dup = rolls.find(function (r) { return r.roll === f.roll; });
+    if (dup && !confirm('捲號 ' + f.roll + ' 已存在，仍要新增一筆？')) return;
+    rolls.push(Object.assign({ id: uid() }, f));
+  }
+  if (save('rolls', rolls)) { editId = null; $('ivSave').textContent = '新增／儲存'; $('ivCancel').hidden = true; ivSetForm({ unit: f.unit }); ivRender(); $('ivRoll').focus(); }
+});
+$('ivCancel').addEventListener('click', function () { editId = null; $('ivSave').textContent = '新增／儲存'; $('ivCancel').hidden = true; ivSetForm({ unit: 'yd' }); });
+['ivSearch', 'ivLocFilter', 'ivDyeFilter'].forEach(function (id) { $(id).addEventListener('input', ivRender); });
+function labelHTML(r) {
+  var txt = C.rollQRText(r), yd = C.toYards(r.qty, r.unit);
+  return '<div class="label">' + Q.toSVG(txt) + '<div class="mono" style="font-size:8pt;word-break:break-all">' + esc(txt) + '</div><div><b>' + esc(r.roll) + '</b> ' + esc(r.item || '') + ' ' + esc(r.spec || '') + '</div><div>' + r2(yd, 2) + ' yd / ' + r2(yd * C.YD_M, 2) + ' m · ' + esc(r.location || '') + '</div></div>';
+}
+var dlgRoll = null;
+$('ivTable').addEventListener('click', function (e) {
+  var q = e.target.closest('button[data-qr]'), ed = e.target.closest('button[data-edit]'), rm = e.target.closest('button[data-rm]');
+  if (q) { var r = rolls.find(function (x) { return x.id === q.dataset.qr; }); if (!r) return; dlgRoll = r;
+    var yd = C.toYards(r.qty, r.unit);
+    $('qrContent').innerHTML = '<h3 style="margin-top:0">QR 標籤：' + esc(r.roll) + '</h3><div class="qrbox">' + Q.toSVG(C.rollQRText(r)) + '<div><div>缸號：' + esc(r.dyeLot) + '</div><div>品名：' + esc(r.item) + ' ' + esc(r.spec) + '</div><div>' + r2(yd, 2) + ' yd / ' + r2(yd * C.YD_M, 2) + ' m</div><div>儲位：' + esc(r.location) + '</div><div class="mono" style="margin-top:6px;word-break:break-all">' + esc(C.rollQRText(r)) + '</div></div></div>';
+    $('qrDlg').showModal(); }
+  if (ed) { var r2_ = rolls.find(function (x) { return x.id === ed.dataset.edit; }); if (!r2_) return; editId = r2_.id; ivSetForm(r2_); $('ivSave').textContent = '儲存修改'; $('ivCancel').hidden = false; window.scrollTo(0, 0); }
+  if (rm && confirm('刪除這筆布捲？')) { rolls = rolls.filter(function (x) { return x.id !== rm.dataset.rm; }); save('rolls', rolls); ivRender(); }
+});
+$('qrClose').addEventListener('click', function () { $('qrDlg').close(); });
+$('qrPrint').addEventListener('click', function () { if (!dlgRoll) return; $('labelSheet').innerHTML = labelHTML(dlgRoll); $('qrDlg').close(); doPrint('print-labels'); });
+$('ivLabels').addEventListener('click', function () { var list = ivFiltered(); if (!list.length) { alert('沒有可列印的資料'); return; } $('labelSheet').innerHTML = list.map(labelHTML).join(''); doPrint('print-labels'); });
+function applyScan(text) {
+  var p = C.parseRollQR(text);
+  if (!p.ok) { alert('掃到的內容不是 ROLL|捲號|缸號|碼數|儲位 格式：' + text); return false; }
+  var found = rolls.find(function (r) { return r.roll === p.roll; });
+  if (found) { editId = found.id; ivSetForm(found); $('ivSave').textContent = '儲存修改'; $('ivCancel').hidden = false; $('ivSearch').value = p.roll; ivRender(); }
+  else { editId = null; $('ivSave').textContent = '新增／儲存'; $('ivCancel').hidden = true; ivSetForm({ roll: p.roll, dyeLot: p.dyeLot, qty: p.qty, unit: 'yd', location: p.location }); }
+  return true;
+}
+$('ivScanInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (applyScan(this.value)) this.value = ''; } });
+$('ivScanInput').addEventListener('change', function () { if (this.value.trim()) { if (applyScan(this.value)) this.value = ''; } });
+var scanStream = null, scanTimer = null;
+$('ivScan').addEventListener('click', async function () {
+  $('ivScanBox').hidden = false;
+  if (!('BarcodeDetector' in window)) { $('ivScanMsg').textContent = '此瀏覽器不支援 BarcodeDetector（iPhone Safari 目前不支援），請用掃碼槍或手動貼上 ROLL| 內容。'; $('ivScanInput').focus(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('ivScanMsg').textContent = '無法開啟鏡頭（需 https 或本機檔案權限），請手動輸入。'; return; }
+  try {
+    var det = new BarcodeDetector({ formats: ['qr_code'] });
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    var v = $('ivVideo'); v.srcObject = scanStream; await v.play();
+    $('ivScanMsg').textContent = '請將 QR 對準鏡頭…';
+    scanTimer = setInterval(async function () {
+      try { var codes = await det.detect(v); if (codes && codes.length) { var raw = codes[0].rawValue; stopScan(); applyScan(raw); } } catch (e) {}
+    }, 350);
+  } catch (e) { $('ivScanMsg').textContent = '鏡頭開啟失敗：' + e.message; }
+});
+function stopScan() { if (scanTimer) clearInterval(scanTimer); scanTimer = null; if (scanStream) { scanStream.getTracks().forEach(function (t) { t.stop(); }); scanStream = null; } $('ivScanBox').hidden = true; }
+$('ivScanStop').addEventListener('click', stopScan);
+$('ivCsv').addEventListener('click', function () {
+  var rows = [['捲號/批號 Roll/Lot', '缸號 Dye Lot', '料號/品名 Item', '規格/顏色 Spec/Color', '碼數 yd', '公尺 m', '儲位 Location', '備註 Note', 'QR 內容 QR text']];
+  ivFiltered().forEach(function (r) { var yd = C.toYards(r.qty, r.unit); rows.push([r.roll, r.dyeLot, r.item, r.spec, isFinite(yd) ? C.round(yd, 2) : '', isFinite(yd) ? C.round(yd * C.YD_M, 2) : '', r.location, r.note, C.rollQRText(r)]); });
+  var t = C.inventoryTotals(ivFiltered()); rows.push(['合計 Total', '', '', t.rolls + ' 捲', C.round(t.yards, 2), C.round(t.meters, 2), '', '', '']);
+  download('fabric_inventory_' + today() + '.csv', C.toCSV(rows), 'text/csv;charset=utf-8');
+});
+ivRender(); ivConv();
+
+/* ================= 5. BACKUP ================= */
+var KEYS = ['balance', 'hourly', 'hourlyDraft', 'aql', 'aqlDraft', 'defectTypes', 'rolls'];
+$('bkExport').addEventListener('click', function () {
+  var data = { app: 'garment-floor-offline', version: 1, exportedAt: new Date().toISOString(), data: {} };
+  KEYS.forEach(function (k) { data.data[k] = load(k, null); });
+  download('garment_floor_backup_' + today() + '.json', JSON.stringify(data, null, 2), 'application/json');
+});
+$('bkImport').addEventListener('change', function () {
+  var f = this.files && this.files[0]; if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    try {
+      var j = JSON.parse(rd.result);
+      if (!j || j.app !== 'garment-floor-offline' || !j.data) throw new Error('不是本工具的備份檔');
+      if (!confirm('匯入會覆蓋目前本機資料，確定？')) return;
+      KEYS.forEach(function (k) { if (j.data[k] != null) save(k, j.data[k]); });
+      alert('匯入完成，頁面將重新載入'); location.reload();
+    } catch (e) { $('bkMsg').textContent = '匯入失敗：' + e.message; }
+  };
+  rd.readAsText(f); this.value = '';
+});
+$('bkStatus').textContent = '目前儲存：小時紀錄 ' + hrList.length + ' 筆、AQL 檢驗 ' + aqList.length + ' 筆、布捲 ' + rolls.length + ' 筆。';
+var GLOSS = [
+  ['節拍時間', 'Takt time', 'Waktu takt'], ['週期時間', 'Cycle time', 'Waktu siklus'], ['標準工時', 'SAM / SMV', 'SAM / SMV'], ['瓶頸', 'Bottleneck', 'Bottleneck / Hambatan'],
+  ['產線平衡', 'Line balancing', 'Keseimbangan lini'], ['山積表', 'Pitch diagram / Yamazumi', 'Diagram pitch'], ['平衡率', 'Line balancing efficiency', 'Efisiensi keseimbangan'],
+  ['小時產量', 'Hourly output', 'Output per jam'], ['效率', 'Efficiency', 'Efisiensi'], ['達成率', 'Achievement rate', 'Tingkat pencapaian'],
+  ['抽樣檢驗', 'Sampling inspection', 'Inspeksi sampling'], ['批量', 'Lot size', 'Ukuran lot'], ['允收／拒收數', 'Accept / Reject number (Ac/Re)', 'Angka terima / tolak'],
+  ['致命／嚴重／輕微缺點', 'Critical / Major / Minor defect', 'Cacat kritis / mayor / minor'], ['跳針', 'Skip stitch', 'Jahitan loncat'], ['斷線', 'Broken stitch', 'Jahitan putus'],
+  ['布捲', 'Fabric roll', 'Gulungan kain'], ['缸號', 'Dye lot', 'Lot celup'], ['碼', 'Yard (yd)', 'Yard'], ['公尺', 'Meter (m)', 'Meter'], ['儲位', 'Location', 'Lokasi'], ['盤點', 'Stocktaking / inventory', 'Stok opname']
+];
+$('glossary').innerHTML = GLOSS.map(function (g) { return '<tr><td>' + g[0] + '</td><td>' + g[1] + '</td><td>' + g[2] + '</td></tr>'; }).join('');
+})();
+
+</script>
+</body>
+</html>
