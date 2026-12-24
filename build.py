@@ -273,7 +273,11 @@ def build(prod=False):
         for k, v in SITE["categories"].items() if k in USED_CATS)
     latest = "".join(li(p) for p in pages[:8])
     body = (f'<div class="hero"><h1>{html.escape(SITE["name"])}</h1><p>{html.escape(SITE["tagline"])}</p></div>'
-            f'<div class="grid">{cards}</div><h2 class="sec">最新文章</h2><ul class="plain">{latest}</ul>')
+            f'<div class="grid">{cards}</div><h2 class="sec">最新文章</h2><ul class="plain">{latest}</ul>'
+            f'<aside class="affil"><b>AQL 抽檢報表 Excel（三語）／Trilingual AQL inspection report</b>：'
+            f'<a href="https://debbydreams6.gumroad.com/l/ziqdhf" rel="noopener">下載 Excel 完整版（三語） / Download Excel version / Unduh versi Excel</a>'
+            f'<small>輸入批量與 AQL，自動算樣本數、Ac/Re 並判定 PASS/FAIL。中文／English／Bahasa Indonesia，US$9。'
+            f'想先試算可直接用<a href="{href("offline/")}">免費離線工具</a>。</small></aside>')
     (OUT / "index.html").write_text(layout(SITE["name"], SITE["tagline"], body, ""), encoding="utf-8")
     (OUT / "404.html").write_text(layout("找不到頁面", "找不到頁面", '<div class="hero"><h1>找不到這一頁</h1><p><a href="%s">回首頁</a></p></div>' % href(""), "404.html"), encoding="utf-8")
 

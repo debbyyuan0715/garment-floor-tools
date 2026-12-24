@@ -38,3 +38,10 @@ python3 build.py new --category qc --slug my-slug --title "標題"
 
 - 抽樣試算依據 ISO 2859-1:1999 / ANSI/ASQ Z1.4-2003 (R2018) 一般檢驗水平 II、正常一次抽樣，且只做 AQL 2.5 與 4.0。合約請以訂單載明的標準版本原文為準。ISO 2859-1:2026 已於 2026-01-22 出版，若訂單寫的是 2026 版，必須核對該版。
 - 克重係數來自 1959 年國際碼與常衡磅的精確定義，不是約略口訣。
+
+## 付費 Excel 版 / Paid Excel version
+
+- 三語 AQL 抽檢報表 Excel（中文／English／Bahasa Indonesia）：輸入批量、檢驗水準與 AQL，自動查出樣本字碼、樣本數 n、Ac／Re，填入 Critical／Major／Minor 缺點數後判定 PASS/FAIL。US$9。
+  Trilingual AQL inspection report in Excel: enter lot size, inspection level and AQL to get the code letter, sample size n and Ac/Re, then log Critical/Major/Minor defects for an automatic PASS/FAIL verdict. US$9.
+  [Gumroad](https://debbydreams6.gumroad.com/l/ziqdhf)
+- 免費線上／離線版 / Free online tool: https://debbyyuan0715.github.io/garment-floor-tools/offline/

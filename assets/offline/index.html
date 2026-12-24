@@ -68,7 +68,12 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 #printArea{display:none}
 .label-sheet{display:none}
+.excel-cta{margin:14px 0 0;padding:14px 16px;border:1px solid #c9d6e5;border-left:4px solid var(--brand);border-radius:12px;background:#f3f7fb}
+.excel-cta p{margin:0 0 4px}
+.excel-cta .sub{color:var(--muted);font-size:.88rem}
+.excel-cta a.cta-btn{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:8px;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;font-size:.95rem}
 @media print{
+  .excel-cta{display:none!important}
   body{background:#fff}
   body.print-report header.site, body.print-report nav.tabs, body.print-report section.tool, body.print-report footer, body.print-report .topbar{display:none!important}
   body.print-report #printArea{display:block!important}
@@ -179,6 +184,11 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
     </div>
   </div>
   <div class="panel"><h2>歷史檢驗紀錄</h2><div class="tablewrap"><table id="aqSaved"><thead><tr><th>日期</th><th>款號／PO</th><th>批量</th><th>C / Ma / Mi</th><th>判定</th><th></th></tr></thead><tbody></tbody></table></div></div>
+  <aside class="excel-cta">
+    <p><b>要存檔、寄給客人的 Excel 報告？</b> <span class="tri">Need an Excel report you can save and send? / Butuh laporan Excel untuk disimpan dan dikirim?</span></p>
+    <p class="sub">三語 AQL 抽檢報表（中文／English／Bahasa Indonesia）：自動算樣本數、Ac/Re 並判定 PASS/FAIL，可直接列印 A4。Trilingual AQL inspection report in Excel, US$9.<br>Laporan inspeksi AQL tiga bahasa dalam Excel, US$9.</p>
+    <a class="cta-btn" href="https://debbydreams6.gumroad.com/l/ziqdhf" target="_blank" rel="noopener">下載 Excel 完整版（三語） / Download Excel version / Unduh versi Excel</a>
+  </aside>
 </section>
 
 <!-- ================= 4. INVENTORY ================= -->
