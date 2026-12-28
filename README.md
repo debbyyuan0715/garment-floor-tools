@@ -1,47 +1,75 @@
-# 成衣現場工具 / Garment Floor Tools
+# Garment Floor Tools (成衣現場工具 / Alat Lantai Produksi Garmen)
 
-給台灣廠長與印尼產線同仁看的三語小站：布料克重換算、AQL 抽樣、車縫與品管用語。靜態網站，Python 3 標準庫即可建置，準備放在 GitHub Pages。
+**100% offline-first, zero-cloud, trilingual (English / Traditional Chinese / Bahasa Indonesia) shop-floor tools for garment factories across Southeast Asia.**
 
-Proposed repo: `garment-floor-tools`
-Live URL after Pages is on: https://debbyyuan0715.github.io/garment-floor-tools/
+- **Live Trilingual Reference Site**: https://debbyyuan0715.github.io/garment-floor-tools/
+- **Single-File Offline App (save and run anywhere)**: https://debbyyuan0715.github.io/garment-floor-tools/offline/
+- **License**: [MIT License](./LICENSE) — free to use, modify, self-host, and distribute.
 
-離線現場工具（單一 HTML，資料只存在本機）：https://debbyyuan0715.github.io/garment-floor-tools/offline/
+---
 
-## 為什麼做這個站
+## Why This Exists
 
-英文的 GSM 換算器和 AQL 表已經很多。Google 自動完成裡，`gsm to oz/yd2 converter`、`aql garment inspection` 都很常見；中文有人搜 `克重換算`、`碼重 克重 換算`、`AQL 抽樣表`，印尼文有人搜 `istilah QC garment`、`istilah jahitan dalam garmen`。把繁中、English、Bahasa Indonesia 放在同一頁的現場工具很少，這是本站的切入點。
+Small and mid-sized garment factories in Indonesia and across Southeast Asia rarely have reliable shop-floor Wi-Fi, let alone enterprise ERP subscriptions. Supervisors, QC inspectors, and line leaders rely on printed tables, pocket calculators, and ad-hoc chat messages—often across language barriers between Mandarin-speaking managers and Bahasa Indonesia–speaking line staff.
 
-本站**不使用、也不刊登**任何工廠內部資料。
+**Garment Floor Tools** replaces fragile spreadsheets and cloud lock-in with a **single, self-contained HTML file** (`assets/offline/index.html`) and a zero-dependency static reference site:
 
-## 建置
+- **Zero cloud, zero telemetry, zero login**: No external CDNs, no external fonts, no analytics, no servers. Open `index.html` directly from a phone or laptop—even in airplane mode—and every record stays strictly in the device's own `localStorage`.
+- **Trilingual by design**: Traditional Chinese, English, and Bahasa Indonesia live side-by-side so Taiwanese/Chinese managers and Indonesian floor teams read the exact same numbers, defect terms, and formulas.
+- **Public standards only**: Built strictly on published industrial standards (ANSI/ASQ Z1.4-2003 (R2018), ISO 2859-1:1999, 1959 international yard/pound definitions, standard line-balancing math). Contains zero proprietary factory data, client names, or internal rates.
+
+---
+
+## Included Tools (Offline Single-File Suite)
+
+1. **Sewing Line Balancing Calculator (車縫產線平衡試算)**
+   - Inputs: shift hours, daily output target, per-station SAM (seconds or minutes), operator headcount.
+   - Outputs: Takt time, station cycle time, highlighted bottleneck station, projected hourly/daily capacity, line balance efficiency (%), balance loss (%), and staffing rebalance hints.
+   - Renders a responsive pure-SVG Pitch Diagram with a red dashed Takt line and built-in 8-station sample data.
+
+2. **Hourly Production & Efficiency Board (小時產量與效率看板)**
+   - Tracks hourly output, defect counts, and downtime notes per line/style.
+   - Calculates hourly attainment, cumulative output, efficiency %, and color-coded status (≥100% green, ≥90% yellow, <90% red).
+   - Stores multi-day/multi-line records locally and exports UTF-8 BOM CSV files ready for Excel.
+
+3. **ANSI/ASQ Z1.4 AQL Finished-Goods Inspection & Printable Report (AQL 成品抽檢與列印報告)**
+   - Implements General Inspection Levels I / II / III (Normal Single Sampling) for AQL 0.65, 1.0, 1.5, 2.5, 4.0, and 6.5, including arrow rules (↓/↑) and 100% inspection fallback when sample size ≥ lot size.
+   - Built-in garment defect counter (Critical / Major / Minor, customizable) with instant PASS/FAIL verdict and `@media print` PDF/paper report output.
+
+4. **Fabric Roll & Trim QR Inventory (布捲／輔料 QR 盤點表)**
+   - Logs roll/lot ID, dye lot, item/spec/color, quantity with instant yard ⇄ meter conversion (`1 yd = 0.9144 m`), bin location, and notes.
+   - Includes a pure-JS offline QR code generator (Version 1–10, Error Correction M) for `ROLL|id|dyelot|yd|bin` printable labels, plus scanner support via `BarcodeDetector`, Bluetooth barcode guns, or manual paste.
+
+---
+
+## Build & Verify Locally
+
+Requires only **Python 3** (standard library, no `pip install`) for the static site and **Node.js** for verification tests:
 
 ```bash
-python3 build.py check      # 檢查每一頁都有來源與必要欄位
-python3 build.py            # 產出 public/（會顯示空的聯盟連結占位框）
-python3 build.py --prod     # 上線用：隱藏還沒貼連結的占位框
-python3 tests/test_calcs.py # 用已知數值核對換算與 AQL 查表
+# Validate every reference page has required metadata and sources
+python3 build.py check
+
+# Build static site into public/
+python3 build.py --prod
+
+# Verify GSM/oz conversion and AQL lookup math against known reference values
+python3 tests/test_calcs.py
 ```
 
-每晚要加一頁時：
+The single-file offline suite lives at `assets/offline/index.html` and is copied verbatim to `public/offline/index.html` during build.
 
-```bash
-python3 build.py next
-python3 build.py new --category qc --slug my-slug --title "標題"
-# 把所有 TODO 換成有來源的內容，再 check、commit、push
-```
+---
 
-`site.json` 已設 `"base_path": "/garment-floor-tools"`、`"site_url": "https://debbyyuan0715.github.io"`。`.github/workflows/pages.yml` 會跑 `build.py check` 與 `build.py --prod`，再發布 `public/`。
+## Standards & Accuracy Notes
 
-離線工具的原始檔在 `assets/offline/index.html`。建置時會原樣複製到 `public/offline/index.html`，因此 `/offline/` 與 `/offline/index.html` 都能開啟。說明頁在 `content/tools/offline-floor-tool.md`。
+- Sampling tables follow **ANSI/ASQ Z1.4-2003 (R2018)** and **ISO 2859-1:1999** Normal Single Sampling. Always verify against the exact standard revision specified in your purchase order (note: ISO 2859-1:2026 was published on 2026-01-22).
+- Fabric weight conversions (GSM ⇄ oz/yd²) use the exact 1959 international yard and avoirdupois pound definitions.
 
-## 注意
+---
 
-- 抽樣試算依據 ISO 2859-1:1999 / ANSI/ASQ Z1.4-2003 (R2018) 一般檢驗水平 II、正常一次抽樣，且只做 AQL 2.5 與 4.0。合約請以訂單載明的標準版本原文為準。ISO 2859-1:2026 已於 2026-01-22 出版，若訂單寫的是 2026 版，必須核對該版。
-- 克重係數來自 1959 年國際碼與常衡磅的精確定義，不是約略口訣。
+## Contributing & License
 
-## 付費 Excel 版 / Paid Excel version
+Issues, Bahasa Indonesia / English / Chinese terminology refinements, and additional offline floor calculators are welcome via GitHub Issues or Pull Requests.
 
-- 三語 AQL 抽檢報表 Excel（中文／English／Bahasa Indonesia）：輸入批量、檢驗水準與 AQL，自動查出樣本字碼、樣本數 n、Ac／Re，填入 Critical／Major／Minor 缺點數後判定 PASS/FAIL。US$9。
-  Trilingual AQL inspection report in Excel: enter lot size, inspection level and AQL to get the code letter, sample size n and Ac/Re, then log Critical/Major/Minor defects for an automatic PASS/FAIL verdict. US$9.
-  [Gumroad](https://debbydreams6.gumroad.com/l/ziqdhf)
-- 免費線上／離線版 / Free online tool: https://debbyyuan0715.github.io/garment-floor-tools/offline/
+Released under the **MIT License** — see [LICENSE](./LICENSE).
