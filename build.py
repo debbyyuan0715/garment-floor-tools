@@ -68,19 +68,19 @@ def md(body):
         if not ln.strip():
             i += 1
         elif ln.startswith("{{calc:gsm-oz}}"):
-            out.append('<div class="calc" data-calc="gsm-oz"><b>GSM ↔ oz/yd²</b>'
-                       '<p class="hint">在任一欄輸入即可換算。係數來自國際碼與常衡盎司的精確定義，約 1 oz/yd² = 33.90575 g/m²。</p>'
-                       '<label>GSM（g/m²）</label><input name="gsm" inputmode="decimal" placeholder="例如 180">'
-                       '<label>oz/yd²（碼重）</label><input name="oz" inputmode="decimal" placeholder="例如 5.31">'
-                       '<label>選填：樣布重量（g）</label><input name="mass" inputmode="decimal" placeholder="例如 1.80">'
-                       '<label>選填：樣布面積（cm²，圓刀常用 100）</label><input name="area" inputmode="decimal" placeholder="100" value="100">'
-                       '<output>請在任一欄輸入正數 / Enter a positive number / Masukkan angka positif</output></div>')
+            out.append('<div class="calc" data-calc="gsm-oz"><b data-i18n="gsmTitle">GSM ↔ oz/yd²</b>'
+                       '<p class="hint" data-i18n="gsmHint">在任一欄輸入即可換算。係數來自國際碼與常衡盎司的精確定義，約 1 oz/yd² = 33.90575 g/m²。</p>'
+                       '<label data-i18n="gsmLabel">GSM（g/m²）</label><input name="gsm" inputmode="decimal" placeholder="例如 180" data-i18n-placeholder="gsmPh">'
+                       '<label data-i18n="ozLabel">oz/yd²（碼重）</label><input name="oz" inputmode="decimal" placeholder="例如 5.31" data-i18n-placeholder="ozPh">'
+                       '<label data-i18n="massLabel">選填：樣布重量（g）</label><input name="mass" inputmode="decimal" placeholder="例如 1.80" data-i18n-placeholder="massPh">'
+                       '<label data-i18n="areaLabel">選填：樣布面積（cm²，圓刀常用 100）</label><input name="area" inputmode="decimal" placeholder="100" value="100">'
+                       '<output data-i18n="needPositive">請在任一欄輸入正數</output></div>')
             i += 1
         elif ln.startswith("{{calc:aql}}"):
-            out.append('<div class="calc" data-calc="aql"><b>一般檢驗水平 II 抽樣試算（AQL 2.5 / 4.0）</b>'
-                       '<p class="hint">General Inspection Level II, normal single sampling. 小批量若遇上箭頭，樣本數會改用箭頭指向的那一列。</p>'
-                       '<label>批量 Lot size / Ukuran lot（件）</label><input name="lot" inputmode="numeric" placeholder="例如 3200">'
-                       '<output>請輸入批量（2 件以上）/ Enter lot size (≥ 2) / Masukkan ukuran lot (≥ 2)</output></div>')
+            out.append('<div class="calc" data-calc="aql"><b data-i18n="aqlTitle">一般檢驗水平 II 抽樣試算（AQL 2.5 / 4.0）</b>'
+                       '<p class="hint" data-i18n="aqlHint">正常一次抽樣。小批量若遇上箭頭，樣本數會改用箭頭指向的那一列。</p>'
+                       '<label data-i18n="lotLabel">批量（件）</label><input name="lot" inputmode="numeric" placeholder="例如 3200" data-i18n-placeholder="lotPh">'
+                       '<output data-i18n="needLot">請輸入批量（2 件以上）</output></div>')
             i += 1
         elif ln.startswith("{{calc:smv}}"):
             out.append('<div class="calc" data-calc="smv"><b>SMV（標準工分）試算</b>'
@@ -99,8 +99,8 @@ def md(body):
                        '<output>請輸入產量、SMV、人數與出勤分鐘</output></div>')
             i += 1
         elif ln.startswith("{{search-table}}"):
-            out.append('<p class="searchbox"><label>搜尋術語 / Search / Cari</label>'
-                       '<input data-table-filter placeholder="例如 open seam、跳針、jahitan loncat"></p>')
+            out.append('<p class="searchbox"><label data-i18n="search">搜尋術語</label>'
+                       '<input data-table-filter placeholder="例如 open seam、跳針" data-i18n-placeholder="searchPh"></p>')
             i += 1
         elif ln.startswith("### "):
             out.append(f"<h3>{inline(ln[4:])}</h3>"); i += 1
@@ -121,9 +121,10 @@ def md(body):
             while i < len(lines) and lines[i].startswith("|"):
                 rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")]); i += 1
             head, body_rows = rows[0], [r for r in rows[2:]]
-            t = "<div class='tablewrap'><table><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in head) + "</tr></thead><tbody>"
+            labels = [html.escape(re.sub(r"[*`]", "", c), quote=True) for c in head]
+            t = "<div class='tablewrap'><table class='stack'><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in head) + "</tr></thead><tbody>"
             for r in body_rows:
-                t += "<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>"
+                t += "<tr>" + "".join(f'<td data-label="{labels[j] if j < len(labels) else ""}">{inline(c)}</td>' for j, c in enumerate(r)) + "</tr>"
             out.append(t + "</tbody></table></div>")
         else:
             buf = []
@@ -153,9 +154,20 @@ def ga_snippet():
     )
 
 
+I18N_LANGS = ["en", "id", "ja", "pt-BR"]
+ALL_LANGS = ["zh-Hant"] + I18N_LANGS
+
+
+def lang_options():
+    labels = [("zh-Hant", "繁體中文"), ("en", "English"), ("id", "Bahasa Indonesia"), ("ja", "日本語"), ("pt-BR", "Português (Brasil)")]
+    return "".join(f'<option value="{code}">{label}</option>' for code, label in labels)
+
+
 def layout(title, desc, body, canonical_path):
-    name = html.escape(SITE["name"])
-    nav = "".join(f'<a href="{href("c/"+k+"/")}">{html.escape(v["name"])}</a>' for k, v in SITE["categories"].items() if k in USED_CATS)
+    nav = "".join(
+        f'<a href="{href("c/"+k+"/")}" data-i18n="cat_{k}">{html.escape(v["name"])}</a>'
+        for k, v in SITE["categories"].items() if k in USED_CATS
+    )
     return f"""<!doctype html>
 <html lang="{SITE['lang']}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -164,12 +176,16 @@ def layout(title, desc, body, canonical_path):
 <link rel="canonical" href="{SITE['site_url']}{href(canonical_path)}">
 <link rel="stylesheet" href="{href('assets/style.css')}">
 </head><body>
-<header class="site"><div class="wrap"><a class="brand" href="{href('')}">{name}</a><nav class="top">{nav}</nav></div></header>
+<header class="site"><div class="wrap"><a class="brand" href="{href('')}" data-i18n="siteName">{html.escape(SITE["name"])}</a>
+<div class="topbar"><nav class="top">{nav}</nav>
+<label class="langpick"><span data-i18n="langLabel">語言</span>
+<select id="langSel" data-i18n-aria="langLabel">{lang_options()}</select></label></div></div></header>
 <main class="wrap">{body}</main>
 <footer class="site"><div class="wrap">
-<p>本站整理公開的單位換算、抽樣作法與業界用語，供現場對照，<strong>不是驗貨判定，也不能取代訂單載明的標準原文或買方驗貨手冊</strong>。抽樣計畫請以 ISO 2859-1 或 ANSI/ASQ Z1.4 的指定版本為準。本站不含任何工廠內部資料。每頁底部列出資料來源與讀取日期。</p>
-<p>聯盟連結揭露：若頁面出現合作連結，您透過連結購買時本站可能獲得佣金，不會增加您的費用。</p>
+<p data-i18n="footerNote">本站整理公開的單位換算、抽樣作法與業界用語，供現場對照，不是驗貨判定，也不能取代訂單載明的標準原文或買方驗貨手冊。抽樣計畫請以 ISO 2859-1 或 ANSI/ASQ Z1.4 的指定版本為準。本站不含任何工廠內部資料。每頁底部列出資料來源與讀取日期。</p>
+<p data-i18n="footerAffil">聯盟連結揭露：若頁面出現合作連結，您透過連結購買時本站可能獲得佣金，不會增加您的費用。</p>
 </div></footer>
+<script src="{href('assets/i18n.js')}" defer></script>
 <script src="{href('assets/calc.js')}" defer></script>
 </body></html>"""
 
@@ -181,8 +197,8 @@ def affil_box(keys, prod):
         if not a:
             continue
         if a["url"]:
-            out.append(f'<div class="affil"><b>{html.escape(a["label"])}</b>：<a href="{html.escape(a["url"])}" rel="sponsored noopener">前往查看</a>'
-                       f'<small>合作連結：您透過此連結消費，本站可能獲得佣金。</small></div>')
+            out.append(f'<div class="affil"><b>{html.escape(a["label"])}</b>：<a href="{html.escape(a["url"])}" rel="sponsored noopener" data-i18n="affilGo">前往查看</a>'
+                       f'<small data-i18n="affilNote">合作連結：您透過此連結消費，本站可能獲得佣金。</small></div>')
         elif not prod and SITE.get("show_placeholders"):
             out.append(f'<div class="affil placeholder"><b>[AFFILIATE PLACEHOLDER: {k}]</b> {html.escape(a["label"])}'
                        f'<small>{html.escape(a["note"])}（--prod 建置時此框會自動隱藏）</small></div>')
@@ -194,6 +210,21 @@ def load_pages():
     for p in sorted((ROOT / "content").glob("*/*.md")):
         pages.append(parse_page(p))
     return pages
+
+
+def load_translation(slug, lang):
+    path = ROOT / "content" / "i18n" / lang / f"{slug}.md"
+    if not path.is_file():
+        return None
+    return parse_page(path)
+
+
+def page_langs(pg):
+    out = {"zh-Hant": pg}
+    for lang in I18N_LANGS:
+        tr = load_translation(pg["slug"], lang)
+        out[lang] = tr if tr else pg
+    return out
 
 
 def validate(pages):
@@ -211,6 +242,12 @@ def validate(pages):
                 errs.append(f"{pg['path'].name}: source needs 'title | url | read-date': {s['title']}")
         if "TODO" in pg["body"]:
             errs.append(f"{pg['path'].name}: still contains TODO")
+        for lang in I18N_LANGS:
+            tr = load_translation(pg.get("slug") or "", lang)
+            if not tr:
+                errs.append(f"{pg['path'].name}: missing translation content/i18n/{lang}/{pg.get('slug')}.md")
+            elif not tr.get("title") or not tr.get("description") or "TODO" in tr.get("body", ""):
+                errs.append(f"{pg['path'].name}: incomplete translation {lang}")
         if pg.get("slug") in slugs:
             errs.append(f"duplicate slug {pg.get('slug')}")
         slugs.add(pg.get("slug"))
@@ -241,20 +278,35 @@ def build(prod=False):
     (OUT / "offline").mkdir(parents=True, exist_ok=True)
     shutil.copy(offline_src, OUT / "offline" / "index.html")
 
-    def li(p):
-        return f'<li><a href="{href(p["category"]+"/"+p["slug"]+"/")}">{html.escape(p["title"])}</a><small>{html.escape(p["description"])}</small></li>'
+    def li(p, lang="zh-Hant"):
+        loc = page_langs(p)[lang]
+        return f'<li><a href="{href(p["category"]+"/"+p["slug"]+"/")}">{html.escape(loc["title"])}</a><small>{html.escape(loc["description"])}</small></li>'
+
+    def blocks(render):
+        parts = []
+        for lang in ALL_LANGS:
+            hidden = "" if lang == "zh-Hant" else " hidden"
+            parts.append(f'<div class="lang-block" data-lang="{lang}"{hidden}>{render(lang)}</div>')
+        return "".join(parts)
 
     for pg in pages:
-        cat = SITE["categories"][pg["category"]]
         related = [x for x in pages if x["category"] == pg["category"] and x["slug"] != pg["slug"]][:5]
-        rel = ("<h2 class='sec'>同類文章</h2><ul class='plain'>" + "".join(li(x) for x in related) + "</ul>") if related else ""
         src = "".join(
-            f'<li><a href="{html.escape(s["url"])}" rel="noopener nofollow">{html.escape(s["title"])}</a>（讀取：{html.escape(s["read"])}）</li>'
+            f'<li><a href="{html.escape(s["url"])}" rel="noopener nofollow">{html.escape(s["title"])}</a>（<span data-i18n="readOn">讀取：</span>{html.escape(s["read"])}）</li>'
             for s in pg["sources"])
-        body = (f'<div class="crumb"><a href="{href("")}">首頁</a> › <a href="{href("c/"+pg["category"]+"/")}">{html.escape(cat["name"])}</a></div>'
-                f'<article><h1>{html.escape(pg["title"])}</h1><div class="meta">更新：{html.escape(pg["updated"])}</div>'
-                f'{md(pg["body"])}{affil_box(pg.get("affiliate", ""), prod)}'
-                f'<section class="sources"><h2>資料來源</h2><ol>{src}</ol></section></article>{rel}')
+        versions = page_langs(pg)
+
+        def article(lang, pg=pg, related=related, src=src, versions=versions):
+            loc = versions[lang]
+            rel = (f'<h2 class="sec" data-i18n="related">同類文章</h2><ul class="plain">' + "".join(li(x, lang) for x in related) + "</ul>") if related else ""
+            title = html.escape(loc["title"])
+            return (f'<div class="crumb"><a href="{href("")}" data-i18n="home">首頁</a> › <a href="{href("c/"+pg["category"]+"/")}" data-i18n="cat_{pg["category"]}">{html.escape(SITE["categories"][pg["category"]]["name"])}</a></div>'
+                    f'<article><h1 data-page-title="{html.escape(loc["title"] + "｜" + SITE["name"], quote=True)}">{title}</h1>'
+                    f'<div class="meta"><span data-i18n="updated">更新：</span>{html.escape(pg["updated"])}</div>'
+                    f'{md(loc["body"])}{affil_box(pg.get("affiliate", ""), prod)}'
+                    f'<section class="sources"><h2 data-i18n="sources">資料來源</h2><ol>{src}</ol></section></article>{rel}')
+
+        body = blocks(article)
         d = OUT / pg["category"] / pg["slug"]
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(layout(f'{pg["title"]}｜{SITE["name"]}', pg["description"], body, f'{pg["category"]}/{pg["slug"]}/'), encoding="utf-8")
@@ -262,24 +314,31 @@ def build(prod=False):
     for k, v in SITE["categories"].items():
         if k not in USED_CATS:
             continue
-        items = "".join(li(p) for p in pages if p["category"] == k)
-        body = f'<div class="hero"><h1>{html.escape(v["name"])}</h1><p>{html.escape(v["desc"])}</p></div><ul class="plain">{items}</ul>'
+        def cat_body(lang, k=k):
+            items = "".join(li(p, lang) for p in pages if p["category"] == k)
+            return (f'<div class="hero"><h1 data-i18n="cat_{k}" data-page-title="{html.escape(SITE["categories"][k]["name"] + "｜" + SITE["name"], quote=True)}">{html.escape(SITE["categories"][k]["name"])}</h1>'
+                    f'<p data-i18n="cat_{k}_desc">{html.escape(SITE["categories"][k]["desc"])}</p></div><ul class="plain">{items}</ul>')
+        body = blocks(cat_body)
         d = OUT / "c" / k
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(layout(f'{v["name"]}｜{SITE["name"]}', v["desc"], body, f"c/{k}/"), encoding="utf-8")
 
     cards = "".join(
-        f'<a class="card" href="{href("c/"+k+"/")}"><b>{html.escape(v["name"])}</b><span>{html.escape(v["desc"])}</span></a>'
+        f'<a class="card" href="{href("c/"+k+"/")}"><b data-i18n="cat_{k}">{html.escape(v["name"])}</b><span data-i18n="cat_{k}_desc">{html.escape(v["desc"])}</span></a>'
         for k, v in SITE["categories"].items() if k in USED_CATS)
-    latest = "".join(li(p) for p in pages[:8])
-    body = (f'<div class="hero"><h1>{html.escape(SITE["name"])}</h1><p>{html.escape(SITE["tagline"])}</p></div>'
-            f'<div class="grid">{cards}</div><h2 class="sec">最新文章</h2><ul class="plain">{latest}</ul>'
-            f'<aside class="affil"><b>AQL 抽檢報表 Excel（三語）／Trilingual AQL inspection report</b>：'
-            f'<a href="https://debbydreams6.gumroad.com/l/ziqdhf" rel="noopener">下載 Excel 完整版（三語） / Download Excel version / Unduh versi Excel</a>'
-            f'<small>輸入批量與 AQL，自動算樣本數、Ac/Re 並判定 PASS/FAIL。中文／English／Bahasa Indonesia，US$9。'
-            f'想先試算可直接用<a href="{href("offline/")}">免費離線工具</a>。</small></aside>')
-    (OUT / "index.html").write_text(layout(SITE["name"], SITE["tagline"], body, ""), encoding="utf-8")
-    (OUT / "404.html").write_text(layout("找不到頁面", "找不到頁面", '<div class="hero"><h1>找不到這一頁</h1><p><a href="%s">回首頁</a></p></div>' % href(""), "404.html"), encoding="utf-8")
+
+    def home_body(lang):
+        latest = "".join(li(p, lang) for p in pages[:8])
+        return (f'<div class="hero"><h1 data-i18n="siteName" data-page-title="{html.escape(SITE["name"], quote=True)}">{html.escape(SITE["name"])}</h1>'
+                f'<p data-i18n="tagline">{html.escape(SITE["tagline"])}</p></div>'
+                f'<div class="grid">{cards}</div><h2 class="sec" data-i18n="latest">最新文章</h2><ul class="plain">{latest}</ul>'
+                f'<aside class="affil"><b data-i18n="excelTitle">AQL 抽檢報表 Excel</b>：'
+                f'<a href="https://debbydreams6.gumroad.com/l/ziqdhf" rel="noopener" data-i18n="excelLink">下載 Excel 完整版</a>'
+                f'<small><span data-i18n="excelNote">輸入批量與 AQL，自動算樣本數、Ac/Re 並判定 PASS/FAIL。</span> '
+                f'<a href="{href("offline/")}" data-i18n="excelOffline">免費離線工具</a>。</small></aside>')
+
+    (OUT / "index.html").write_text(layout(SITE["name"], SITE["tagline"], blocks(home_body), ""), encoding="utf-8")
+    (OUT / "404.html").write_text(layout("找不到頁面", "找不到頁面", '<div class="hero"><h1 data-i18n="notFound" data-page-title="找不到頁面">找不到這一頁</h1><p><a href="%s" data-i18n="backHome">回首頁</a></p></div>' % href(""), "404.html"), encoding="utf-8")
 
     def url_node(path, lastmod):
         loc = html.escape(f'{SITE["site_url"]}{href(path)}', quote=False)

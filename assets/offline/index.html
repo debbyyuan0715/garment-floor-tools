@@ -10,12 +10,15 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+body{overflow-x:hidden}
 header.site{background:var(--brand);color:#fff;padding:12px 16px}
 header.site h1{margin:0;font-size:1.2rem}
-header.site small{opacity:.9}
+header.site small{opacity:.9;display:block;margin-top:4px}
+.langpick{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.langpick select{width:auto;max-width:100%;min-height:44px;min-width:11rem;padding:6px 8px;border:1px solid #fff;border-radius:8px;font-size:1rem;background:#fff;color:var(--fg)}
 .wrap{max-width:1040px;margin:0 auto;padding:0 12px 40px}
-nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;position:sticky;top:0;background:var(--bg);z-index:5}
-nav.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:.95rem;color:var(--fg);cursor:pointer}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+nav.tabs button{flex:1 1 auto;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:.95rem;color:var(--fg);cursor:pointer}
 nav.tabs button[aria-selected=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
 section.tool{display:none}
 section.tool.active{display:block}
@@ -25,23 +28,37 @@ section.tool.active{display:block}
 .grid{display:grid;gap:8px 12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 label{display:block;font-size:.86rem;color:var(--muted)}
 label b{color:var(--fg);font-weight:600}
-input,select,textarea{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:8px;font-size:1rem;background:#fff;color:var(--fg);font-family:inherit}
-input[type=checkbox]{width:auto}
+input,select,textarea{width:100%;min-height:44px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;font-size:1rem;background:#fff;color:var(--fg);font-family:inherit}
+input[type=checkbox]{width:auto;min-height:0}
+input[type=file]{min-height:44px}
 .tri{font-size:.78rem;color:var(--muted)}
-button.btn{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:8px;padding:8px 12px;font-size:.95rem;cursor:pointer;margin:3px 3px 3px 0}
+button.btn{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:8px;padding:8px 12px;min-height:44px;font-size:.95rem;cursor:pointer;margin:3px 3px 3px 0}
 button.btn.sec{background:#fff;color:var(--brand-d)}
 button.btn.danger{background:#fff;color:var(--red);border-color:var(--red)}
-button.btn.small{padding:4px 8px;font-size:.85rem}
+button.btn.small{padding:8px 10px;min-height:44px;min-width:44px;font-size:.9rem}
+label.btn{display:inline-flex;align-items:center;min-height:44px}
 .kpis{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin:8px 0}
 .kpi{background:#eef2f6;border-radius:10px;padding:8px 10px}
 .kpi small{display:block;color:var(--muted);font-size:.78rem}
 .kpi b{font-size:1.2rem;color:var(--brand-d)}
 .kpi.bad b{color:var(--red)}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff;margin:8px 0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff;margin:8px 0;max-width:100%}
 table{border-collapse:collapse;width:100%;font-size:.92rem}
-th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-th{background:#eef2f6;white-space:nowrap}
-td input{padding:5px 6px;min-width:64px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;overflow-wrap:anywhere}
+th{background:#eef2f6}
+td input{padding:8px 6px;min-width:0;min-height:44px}
+@media(max-width:720px){
+  .tablewrap{overflow-x:visible}
+  table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+  table.stack tr{border-bottom:1px solid var(--line);padding:8px}
+  table.stack td{border:0;padding:4px 0}
+  table.stack td::before{content:attr(data-label);display:block;color:var(--muted);font-size:.78rem;font-weight:600}
+  table.stack td:empty::before{display:none}
+  .grid{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .defects{grid-template-columns:1fr}
+}
 tr.bn td{background:#fdecea;font-weight:600}
 .note{background:var(--warn);border-left:4px solid var(--warn-b);border-radius:6px;padding:8px 12px;margin:8px 0;font-size:.9rem}
 ul.tips{margin:6px 0;padding-left:20px;font-size:.92rem}
@@ -56,7 +73,8 @@ ul.tips{margin:6px 0;padding-left:20px;font-size:.92rem}
 .def{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
 .def .nm{flex:1;font-size:.9rem}
 .def .nm small{display:block;color:var(--muted);font-size:.75rem}
-.def button{width:36px;height:36px;border-radius:8px;border:1px solid var(--brand);background:#fff;color:var(--brand-d);font-size:1.2rem;cursor:pointer}
+.def button{width:44px;height:44px;border-radius:8px;border:1px solid var(--brand);background:#fff;color:var(--brand-d);font-size:1.2rem;cursor:pointer}
+.def select{min-height:44px;width:auto}
 .def .cnt{min-width:28px;text-align:center;font-weight:700;font-size:1.1rem}
 .cls-critical{border-left:5px solid #8e44ad}.cls-major{border-left:5px solid var(--red)}.cls-minor{border-left:5px solid var(--yellow)}
 .muted{color:var(--muted);font-size:.86rem}
@@ -71,7 +89,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .excel-cta{margin:14px 0 0;padding:14px 16px;border:1px solid #c9d6e5;border-left:4px solid var(--brand);border-radius:12px;background:#f3f7fb}
 .excel-cta p{margin:0 0 4px}
 .excel-cta .sub{color:var(--muted);font-size:.88rem}
-.excel-cta a.cta-btn{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:8px;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;font-size:.95rem}
+.excel-cta a.cta-btn{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:9px 14px;border-radius:8px;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;font-size:.95rem}
 @media print{
   .excel-cta{display:none!important}
   body{background:#fff}
@@ -90,166 +108,167 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
-<header class="site"><h1>成衣現場工具（離線版）</h1><small>Garment Floor Tools · Alat Lantai Garmen — 資料只存在本機瀏覽器，不會上傳 / Data stays on this device</small></header>
+<header class="site"><h1 data-i18n="appTitle">成衣現場工具（離線版）</h1><small data-i18n="appSub">資料只存在本機瀏覽器，不會上傳</small>
+<label class="langpick"><span data-i18n="langLabel">語言</span><select id="langSel" aria-label="語言"><option value="zh-Hant">繁體中文</option><option value="en">English</option><option value="id">Bahasa Indonesia</option><option value="ja">日本語</option><option value="pt-BR">Português (Brasil)</option></select></label></header>
 <div class="wrap">
 <nav class="tabs" role="tablist">
-  <button role="tab" data-tab="balance" aria-selected="true">① 產線平衡</button>
-  <button role="tab" data-tab="hourly" aria-selected="false">② 小時產量</button>
-  <button role="tab" data-tab="aql" aria-selected="false">③ AQL 抽檢</button>
-  <button role="tab" data-tab="inv" aria-selected="false">④ 布捲盤點</button>
-  <button role="tab" data-tab="data" aria-selected="false">⑤ 備份／術語</button>
+  <button role="tab" data-tab="balance" aria-selected="true" data-i18n="tabBalance">① 產線平衡</button>
+  <button role="tab" data-tab="hourly" aria-selected="false" data-i18n="tabHourly">② 小時產量</button>
+  <button role="tab" data-tab="aql" aria-selected="false" data-i18n="tabAql">③ AQL 抽檢</button>
+  <button role="tab" data-tab="inv" aria-selected="false" data-i18n="tabInv">④ 布捲盤點</button>
+  <button role="tab" data-tab="data" aria-selected="false" data-i18n="tabData">⑤ 備份／術語</button>
 </nav>
 
 <!-- ================= 1. LINE BALANCING ================= -->
 <section class="tool active" id="tab-balance">
   <div class="panel">
-    <h2>車縫產線平衡試算 <span class="tri">Line balancing / Keseimbangan lini</span></h2>
+    <h2 data-i18n="lbTitle">車縫產線平衡試算</h2>
     <div class="grid">
-      <label><b>班別工時（分鐘）</b><br><span class="tri">Shift time / Waktu kerja</span><input id="lbShift" type="number" inputmode="decimal" value="480"></label>
-      <label><b>目標日產量（件）</b><br><span class="tri">Target output / Target harian</span><input id="lbTarget" type="number" inputmode="numeric" value="600"></label>
-      <label><b>SAM 單位</b><br><span class="tri">SAM unit</span><select id="lbUnit"><option value="sec">秒 sec</option><option value="min">分 min</option></select></label>
+      <label><b data-i18n="lbShift">班別工時（分鐘）</b><input id="lbShift" type="number" inputmode="decimal" value="480"></label>
+      <label><b data-i18n="lbTarget">目標日產量（件）</b><input id="lbTarget" type="number" inputmode="numeric" value="600"></label>
+      <label><b data-i18n="lbUnit">SAM 單位</b><select id="lbUnit"><option value="sec" data-i18n="sec">秒</option><option value="min" data-i18n="min">分</option></select></label>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="btn" id="lbExample">載入 Polo／T 恤 8 站範例</button>
-      <button class="btn sec" id="lbAdd">＋ 新增站點</button>
-      <button class="btn danger" id="lbClear">清空</button>
+      <button class="btn" id="lbExample" data-i18n="lbExample">載入 Polo／T 恤 8 站範例</button>
+      <button class="btn sec" id="lbAdd" data-i18n="lbAdd">＋ 新增站點</button>
+      <button class="btn danger" id="lbClear" data-i18n="clear">清空</button>
     </div>
-    <div class="tablewrap"><table id="lbTable"><thead><tr><th>#</th><th>站點／工序 <span class="tri">Station</span></th><th>SAM</th><th>人數 <span class="tri">Operators</span></th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="tablewrap"><table id="lbTable" class="stack"><thead><tr><th>#</th><th data-i18n="station">站點／工序</th><th>SAM</th><th data-i18n="operators">人數</th><th></th></tr></thead><tbody></tbody></table></div>
   </div>
-  <div class="panel" id="lbResult"><h2>計算結果</h2><div id="lbOut"></div></div>
+  <div class="panel" id="lbResult"><h2 data-i18n="result">計算結果</h2><div id="lbOut"></div></div>
 </section>
 
 <!-- ================= 2. HOURLY ================= -->
 <section class="tool" id="tab-hourly">
   <div class="panel">
-    <h2>小時產量與效率看板 <span class="tri">Hourly output & efficiency / Output per jam</span></h2>
+    <h2 data-i18n="hrTitle">小時產量與效率看板</h2>
     <div class="grid">
-      <label><b>日期</b> Date<input id="hrDate" type="date"></label>
-      <label><b>產線</b> Line / Line<input id="hrLine" value="L01"></label>
-      <label><b>款號</b> Style / Style<input id="hrStyle" value="STYLE-001"></label>
-      <label><b>作業人數</b> Operators / Operator<input id="hrOps" type="number" inputmode="decimal" value="20"></label>
-      <label><b>款式 SAM（分）</b> SAM (min)<input id="hrSam" type="number" inputmode="decimal" step="0.01" value="12"></label>
-      <label><b>目標時產量（件／時）</b> Target/hour<input id="hrTarget" type="number" inputmode="numeric" value="80"></label>
-      <label><b>時段起</b><input id="hrStart" type="time" value="08:00"></label>
-      <label><b>時段迄</b><input id="hrEnd" type="time" value="17:00"></label>
+      <label><b data-i18n="date">日期</b><input id="hrDate" type="date"></label>
+      <label><b data-i18n="line">產線</b><input id="hrLine" value="L01"></label>
+      <label><b data-i18n="style">款號</b><input id="hrStyle" value="STYLE-001"></label>
+      <label><b data-i18n="hrOps">作業人數</b><input id="hrOps" type="number" inputmode="decimal" value="20"></label>
+      <label><b data-i18n="hrSam">款式 SAM（分）</b><input id="hrSam" type="number" inputmode="decimal" step="0.01" value="12"></label>
+      <label><b data-i18n="hrTarget">目標時產量（件／時）</b><input id="hrTarget" type="number" inputmode="numeric" value="80"></label>
+      <label><b data-i18n="hrStart">時段起</b><input id="hrStart" type="time" value="08:00"></label>
+      <label><b data-i18n="hrEnd">時段迄</b><input id="hrEnd" type="time" value="17:00"></label>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="btn sec" id="hrRebuild">依時段重建時段表</button>
-      <button class="btn sec" id="hrAddSlot">＋ 加一個時段</button>
-      <button class="btn" id="hrSave">儲存這筆紀錄</button>
-      <button class="btn sec" id="hrNew">新增空白紀錄</button>
-      <button class="btn sec" id="hrCsv">匯出 CSV（Excel 可開）</button>
+      <button class="btn sec" id="hrRebuild" data-i18n="hrRebuild">依時段重建時段表</button>
+      <button class="btn sec" id="hrAddSlot" data-i18n="hrAddSlot">＋ 加一個時段</button>
+      <button class="btn" id="hrSave" data-i18n="hrSave">儲存這筆紀錄</button>
+      <button class="btn sec" id="hrNew" data-i18n="hrNew">新增空白紀錄</button>
+      <button class="btn sec" id="hrCsv" data-i18n="hrCsv">匯出 CSV（Excel 可開）</button>
     </div>
-    <p class="muted">燈號：達成率 ≥100% 綠、≥90% 黃、&lt;90% 紅。效率 % = 產出 × SAM(分) ÷（人數 × 工時分鐘）× 100。</p>
-    <div class="tablewrap"><table id="hrTable"><thead><tr><th>時段</th><th>實際產出</th><th>不良數</th><th>達成率</th><th>效率</th><th>累計</th><th>燈號</th><th>停線／異常備註</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="muted" data-i18n="hrHint">燈號：達成率 ≥100% 綠、≥90% 黃、&lt;90% 紅。效率 % = 產出 × SAM(分) ÷（人數 × 工時分鐘）× 100。</p>
+    <div class="tablewrap"><table id="hrTable" class="stack"><thead><tr><th data-i18n="slot">時段</th><th data-i18n="output">實際產出</th><th data-i18n="defects">不良數</th><th data-i18n="achieve">達成率</th><th data-i18n="eff">效率</th><th data-i18n="cum">累計</th><th data-i18n="light">燈號</th><th data-i18n="note">停線／異常備註</th><th></th></tr></thead><tbody></tbody></table></div>
     <div class="kpis" id="hrKpi"></div>
   </div>
-  <div class="panel"><h2>已儲存的紀錄</h2><div class="tablewrap"><table id="hrSaved"><thead><tr><th>日期</th><th>產線</th><th>款號</th><th>累計產出</th><th>平均效率</th><th></th></tr></thead><tbody></tbody></table></div></div>
+  <div class="panel"><h2 data-i18n="hrSaved">已儲存的紀錄</h2><div class="tablewrap"><table id="hrSaved" class="stack"><thead><tr><th data-i18n="date">日期</th><th data-i18n="line">產線</th><th data-i18n="style">款號</th><th data-i18n="cumOut">累計產出</th><th data-i18n="avgEff">平均效率</th><th></th></tr></thead><tbody></tbody></table></div></div>
 </section>
 
 <!-- ================= 3. AQL ================= -->
 <section class="tool" id="tab-aql">
   <div class="panel">
-    <h2>AQL 成品抽檢 <span class="tri">ANSI/ASQ Z1.4 normal single sampling / Sampling normal tunggal</span></h2>
+    <h2 data-i18n="aqTitle">AQL 成品抽檢</h2>
     <div class="grid">
-      <label><b>檢驗日期</b> Date<input id="aqDate" type="date"></label>
-      <label><b>款號／PO</b> Style/PO<input id="aqStyle" value="STYLE-001 / PO-001"></label>
-      <label><b>批量（件）</b> Lot size / Ukuran lot<input id="aqLot" type="number" inputmode="numeric" value="3200"></label>
-      <label><b>檢驗水準</b> Level<select id="aqLevel"><option value="I">一般 I</option><option value="II" selected>一般 II</option><option value="III">一般 III</option></select></label>
+      <label><b data-i18n="aqDate">檢驗日期</b><input id="aqDate" type="date"></label>
+      <label><b data-i18n="aqStyle">款號／PO</b><input id="aqStyle" value="STYLE-001 / PO-001"></label>
+      <label><b data-i18n="aqLot">批量（件）</b><input id="aqLot" type="number" inputmode="numeric" value="3200"></label>
+      <label><b data-i18n="aqLevel">檢驗水準</b><select id="aqLevel"><option value="I" data-i18n="level1">一般 I</option><option value="II" selected data-i18n="level2">一般 II</option><option value="III" data-i18n="level3">一般 III</option></select></label>
       <label><b>Major AQL</b><select id="aqMaj"></select></label>
       <label><b>Minor AQL</b><select id="aqMin"></select></label>
-      <label><b>檢驗員</b> Inspector / Inspektur<input id="aqInspector" value=""></label>
+      <label><b data-i18n="inspector">檢驗員</b><input id="aqInspector" value=""></label>
     </div>
     <div id="aqPlan"></div>
   </div>
   <div class="panel">
-    <h2>瑕疵計數 <span class="tri">Defect tally / Hitung cacat</span></h2>
-    <p class="muted">點 ＋／－ 計數；每一項可切換 Critical／Major／Minor（預設只是常見歸類，以買方手冊為準）。</p>
+    <h2 data-i18n="aqDefTitle">瑕疵計數</h2>
+    <p class="muted" data-i18n="aqDefHint">點 ＋／－ 計數；每一項可切換 Critical／Major／Minor（預設只是常見歸類，以買方手冊為準）。</p>
     <div id="aqDefects"></div>
     <div class="row" style="margin-top:8px">
-      <input id="aqNewName" placeholder="自訂瑕疵名稱" style="max-width:220px">
-      <select id="aqNewCls" style="max-width:130px"><option value="critical">Critical</option><option value="major" selected>Major</option><option value="minor">Minor</option></select>
-      <button class="btn sec" id="aqAddDef">＋ 新增瑕疵項目</button>
-      <button class="btn danger" id="aqResetDef">計數歸零</button>
+      <input id="aqNewName" placeholder="自訂瑕疵名稱" data-i18n-placeholder="aqNewName">
+      <select id="aqNewCls"><option value="critical">Critical</option><option value="major" selected>Major</option><option value="minor">Minor</option></select>
+      <button class="btn sec" id="aqAddDef" data-i18n="aqAddDef">＋ 新增瑕疵項目</button>
+      <button class="btn danger" id="aqResetDef" data-i18n="aqResetDef">計數歸零</button>
     </div>
   </div>
   <div class="panel">
-    <h2>判定結果</h2>
+    <h2 data-i18n="aqVerdict">判定結果</h2>
     <div id="aqVerdict"></div>
-    <label style="margin-top:8px">備註 Note<textarea id="aqNote" rows="2"></textarea></label>
+    <label style="margin-top:8px"><span data-i18n="noteShort">備註</span><textarea id="aqNote" rows="2"></textarea></label>
     <div class="row">
-      <button class="btn" id="aqSave">儲存檢驗紀錄</button>
-      <button class="btn sec" id="aqPrint">列印／存 PDF 報告</button>
-      <button class="btn sec" id="aqNew">新增空白檢驗</button>
+      <button class="btn" id="aqSave" data-i18n="aqSave">儲存檢驗紀錄</button>
+      <button class="btn sec" id="aqPrint" data-i18n="aqPrint">列印／存 PDF 報告</button>
+      <button class="btn sec" id="aqNew" data-i18n="aqNew">新增空白檢驗</button>
     </div>
   </div>
-  <div class="panel"><h2>歷史檢驗紀錄</h2><div class="tablewrap"><table id="aqSaved"><thead><tr><th>日期</th><th>款號／PO</th><th>批量</th><th>C / Ma / Mi</th><th>判定</th><th></th></tr></thead><tbody></tbody></table></div></div>
+  <div class="panel"><h2 data-i18n="aqSaved">歷史檢驗紀錄</h2><div class="tablewrap"><table id="aqSaved" class="stack"><thead><tr><th data-i18n="date">日期</th><th data-i18n="aqStyle">款號／PO</th><th data-i18n="lot">批量</th><th>C / Ma / Mi</th><th data-i18n="verdict">判定</th><th></th></tr></thead><tbody></tbody></table></div></div>
   <aside class="excel-cta">
-    <p><b>要存檔、寄給客人的 Excel 報告？</b> <span class="tri">Need an Excel report you can save and send? / Butuh laporan Excel untuk disimpan dan dikirim?</span></p>
-    <p class="sub">三語 AQL 抽檢報表（中文／English／Bahasa Indonesia）：自動算樣本數、Ac/Re 並判定 PASS/FAIL，可直接列印 A4。Trilingual AQL inspection report in Excel, US$9.<br>Laporan inspeksi AQL tiga bahasa dalam Excel, US$9.</p>
-    <a class="cta-btn" href="https://debbydreams6.gumroad.com/l/ziqdhf" target="_blank" rel="noopener">下載 Excel 完整版（三語） / Download Excel version / Unduh versi Excel</a>
+    <p><b data-i18n="excelAsk">要存檔、寄給客人的 Excel 報告？</b></p>
+    <p class="sub" data-i18n="excelBody">三語 AQL 抽檢報表：自動算樣本數、Ac/Re 並判定 PASS/FAIL，可直接列印 A4。US$9。</p>
+    <a class="cta-btn" href="https://debbydreams6.gumroad.com/l/ziqdhf" target="_blank" rel="noopener" data-i18n="excelLink">下載 Excel 完整版</a>
   </aside>
 </section>
 
 <!-- ================= 4. INVENTORY ================= -->
 <section class="tool" id="tab-inv">
   <div class="panel">
-    <h2>布捲／輔料盤點 <span class="tri">Fabric roll & trim inventory / Stok kain & aksesoris</span></h2>
+    <h2 data-i18n="ivTitle">布捲／輔料盤點</h2>
     <div class="grid">
-      <label><b>捲號／批號</b> Roll/Lot No.<input id="ivRoll"></label>
-      <label><b>缸號</b> Dye lot / Lot celup<input id="ivDye"></label>
-      <label><b>料號／品名</b> Item<input id="ivItem"></label>
-      <label><b>規格／顏色</b> Spec/Color / Warna<input id="ivSpec"></label>
-      <label><b>數量</b> Qty<input id="ivQty" type="number" inputmode="decimal" step="0.01"></label>
-      <label><b>單位</b> Unit<select id="ivUnit"><option value="yd">碼 yd</option><option value="m">公尺 m</option></select></label>
-      <label><b>儲位</b> Location / Lokasi<input id="ivLoc"></label>
-      <label><b>備註</b> Note<input id="ivNote"></label>
+      <label><b data-i18n="ivRoll">捲號／批號</b><input id="ivRoll"></label>
+      <label><b data-i18n="ivDye">缸號</b><input id="ivDye"></label>
+      <label><b data-i18n="ivItem">料號／品名</b><input id="ivItem"></label>
+      <label><b data-i18n="ivSpec">規格／顏色</b><input id="ivSpec"></label>
+      <label><b data-i18n="qty">數量</b><input id="ivQty" type="number" inputmode="decimal" step="0.01"></label>
+      <label><b data-i18n="unit">單位</b><select id="ivUnit"><option value="yd" data-i18n="yard">碼</option><option value="m" data-i18n="meter">公尺</option></select></label>
+      <label><b data-i18n="ivLoc">儲位</b><input id="ivLoc"></label>
+      <label><b data-i18n="noteShort">備註</b><input id="ivNote"></label>
     </div>
     <p class="muted" id="ivConv">換算：—</p>
     <div class="row">
-      <button class="btn" id="ivSave">新增／儲存</button>
-      <button class="btn sec" id="ivCancel" hidden>取消編輯</button>
-      <button class="btn sec" id="ivScan">📷 掃碼</button>
-      <button class="btn sec" id="ivCsv">匯出 CSV</button>
-      <button class="btn sec" id="ivLabels">列印全部 QR 標籤</button>
+      <button class="btn" id="ivSave" data-i18n="ivSave">新增／儲存</button>
+      <button class="btn sec" id="ivCancel" hidden data-i18n="ivCancel">取消編輯</button>
+      <button class="btn sec" id="ivScan" data-i18n="ivScan">掃碼</button>
+      <button class="btn sec" id="ivCsv" data-i18n="ivCsv">匯出 CSV</button>
+      <button class="btn sec" id="ivLabels" data-i18n="ivLabels">列印全部 QR 標籤</button>
     </div>
     <div id="ivScanBox" hidden style="margin-top:8px">
       <video id="ivVideo" playsinline muted style="width:100%;max-width:360px;background:#000;border-radius:8px"></video>
-      <div class="row"><button class="btn sec small" id="ivScanStop">停止掃描</button><span class="muted" id="ivScanMsg"></span></div>
+      <div class="row"><button class="btn sec" id="ivScanStop" data-i18n="ivScanStop">停止掃描</button><span class="muted" id="ivScanMsg"></span></div>
     </div>
-    <label style="margin-top:8px"><b>掃碼槍／手動貼上</b> <span class="tri">Scanner input: ROLL|捲號|缸號|碼數|儲位</span><input id="ivScanInput" class="mono" placeholder="ROLL|R-0001|DL-01|55|A-03"></label>
+    <label style="margin-top:8px"><b data-i18n="ivScanHint">掃碼槍／手動貼上：ROLL|捲號|缸號|碼數|儲位</b><input id="ivScanInput" class="mono" placeholder="ROLL|R-0001|DL-01|55|A-03"></label>
   </div>
   <div class="panel">
     <div class="grid">
-      <label><b>搜尋</b>（捲號、缸號、品名、顏色、儲位）<input id="ivSearch" type="search"></label>
-      <label><b>篩選儲位</b><select id="ivLocFilter"><option value="">全部儲位</option></select></label>
-      <label><b>篩選缸號</b><select id="ivDyeFilter"><option value="">全部缸號</option></select></label>
+      <label><b data-i18n="ivSearch">搜尋（捲號、缸號、品名、顏色、儲位）</b><input id="ivSearch" type="search"></label>
+      <label><b data-i18n="ivLocFilter">篩選儲位</b><select id="ivLocFilter"><option value="" data-i18n="allLoc">全部儲位</option></select></label>
+      <label><b data-i18n="ivDyeFilter">篩選缸號</b><select id="ivDyeFilter"><option value="" data-i18n="allDye">全部缸號</option></select></label>
     </div>
     <div class="kpis" id="ivKpi"></div>
-    <div class="tablewrap"><table id="ivTable"><thead><tr><th>捲號／批號</th><th>缸號</th><th>料號／品名</th><th>規格／顏色</th><th>碼 yd</th><th>公尺 m</th><th>儲位</th><th>備註</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="tablewrap"><table id="ivTable" class="stack"><thead><tr><th data-i18n="ivRoll">捲號／批號</th><th data-i18n="ivDye">缸號</th><th data-i18n="ivItem">料號／品名</th><th data-i18n="ivSpec">規格／顏色</th><th data-i18n="yard">碼</th><th data-i18n="meter">公尺</th><th data-i18n="ivLoc">儲位</th><th data-i18n="noteShort">備註</th><th></th></tr></thead><tbody></tbody></table></div>
   </div>
 </section>
 
 <!-- ================= 5. DATA ================= -->
 <section class="tool" id="tab-data">
   <div class="panel">
-    <h2>備份與還原</h2>
-    <p class="muted">所有資料只存在這台裝置的瀏覽器 localStorage。換手機、清瀏覽器資料前請先匯出 JSON 備份。</p>
+    <h2 data-i18n="bkTitle">備份與還原</h2>
+    <p class="muted" data-i18n="bkHint">所有資料只存在這台裝置的瀏覽器。換手機、清瀏覽器資料前請先匯出 JSON 備份。</p>
     <div class="row">
-      <button class="btn" id="bkExport">匯出 JSON 備份</button>
-      <label class="btn sec" style="display:inline-block;border:1px solid var(--brand);border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--brand-d)">匯入 JSON 備份<input id="bkImport" type="file" accept="application/json,.json" hidden></label>
+      <button class="btn" id="bkExport" data-i18n="bkExport">匯出 JSON 備份</button>
+      <label class="btn sec" style="display:inline-flex;align-items:center;border:1px solid var(--brand);border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--brand-d);min-height:44px"><span data-i18n="bkImport">匯入 JSON 備份</span><input id="bkImport" type="file" accept="application/json,.json" hidden></label>
     </div>
     <p id="bkMsg" class="muted"></p>
     <p class="muted" id="bkStatus"></p>
   </div>
   <div class="panel">
-    <h2>常用現場術語對照 <span class="tri">繁中 / English / Bahasa Indonesia</span></h2>
-    <div class="tablewrap"><table><thead><tr><th>繁中</th><th>English</th><th>Bahasa Indonesia</th></tr></thead><tbody id="glossary"></tbody></table></div>
+    <h2 data-i18n="glossTitle">常用現場術語對照</h2>
+    <div class="tablewrap"><table class="stack"><thead><tr><th data-i18n="colZh">繁中</th><th>English</th><th>Bahasa Indonesia</th><th>日本語</th><th>Português</th></tr></thead><tbody id="glossary"></tbody></table></div>
   </div>
 </section>
-<footer class="muted" style="margin-top:20px">純離線單一 HTML 檔，無外部 CDN／字體／腳本。AQL 依 ANSI/ASQ Z1.4-2003 正常一次抽樣；合約以訂單載明的標準版本與買方手冊為準。</footer>
+<footer class="muted" style="margin-top:20px" data-i18n="footer">純離線單一 HTML 檔，無外部 CDN／字體／腳本。AQL 依 ANSI/ASQ Z1.4-2003 正常一次抽樣；合約以訂單載明的標準版本與買方手冊為準。</footer>
 </div>
-<dialog id="qrDlg"><div id="qrContent"></div><div class="row" style="margin-top:8px"><button class="btn sec" id="qrPrint">列印這張標籤</button><button class="btn" id="qrClose">關閉</button></div></dialog>
+<dialog id="qrDlg"><div id="qrContent"></div><div class="row" style="margin-top:8px"><button class="btn sec" id="qrPrint" data-i18n="qrPrint">列印這張標籤</button><button class="btn" id="qrClose" data-i18n="close">關閉</button></div></dialog>
 <div id="printArea"></div>
 <div class="label-sheet" id="labelSheet"></div>
 
@@ -271,9 +290,9 @@ var GFTCore = (function () {
       return { idx: i, name: String(s.name || ('站 ' + (i + 1))), sam: sam, ops: ops, samSec: samSec };
     }).filter(function (s) { return isFinite(s.samSec) && s.samSec > 0 && isFinite(s.ops) && s.ops > 0; });
     var res = { ok: false, errors: [], stations: st };
-    if (!(shiftMin > 0)) res.errors.push('班別工時需大於 0');
-    if (!(target > 0)) res.errors.push('目標日產量需大於 0');
-    if (!st.length) res.errors.push('至少要有一個站點（SAM 與人數需大於 0）');
+    if (!(shiftMin > 0)) res.errors.push('shift');
+    if (!(target > 0)) res.errors.push('target');
+    if (!st.length) res.errors.push('stations');
     if (res.errors.length) return res;
     var takt = shiftMin * 60 / target; // seconds per piece
     var totalOps = 0, totalSam = 0, bn = 0;
@@ -293,14 +312,13 @@ var GFTCore = (function () {
     var theoreticalOps = totalSam / takt;
     var tips = [];
     st.forEach(function (s) {
-      if (s.overTakt) tips.push('「' + s.name + '」週期 ' + round(s.cycle, 1) + ' 秒 > 節拍 ' + round(takt, 1) + ' 秒：建議加到 ' + s.minOpsForTakt + ' 人（目前 ' + s.ops + ' 人），或拆分／改善工序。');
+      if (s.overTakt) tips.push({ code: 'over', name: s.name, cycle: round(s.cycle, 1), takt: round(takt, 1), minOps: s.minOpsForTakt, ops: s.ops });
     });
     var light = st.filter(function (s) { return !s.isBottleneck && s.ops >= 1 && s.cycle < takt * 0.6; });
     light.forEach(function (s) {
-      tips.push('「' + s.name + '」週期只有節拍的 ' + round(s.utilVsTakt, 0) + '%，負荷偏低：可考慮與相鄰輕負荷站合併，或支援瓶頸站。');
+      tips.push({ code: 'light', name: s.name, pct: round(s.utilVsTakt, 0) });
     });
-    if (daily + 1e-9 < target) tips.push('以目前瓶頸，預估日產 ' + round(daily, 0) + ' 件，低於目標 ' + target + ' 件。');
-    else tips.push('以目前瓶頸，預估日產 ' + round(daily, 0) + ' 件，可達成目標 ' + target + ' 件。');
+    tips.push({ code: daily + 1e-9 < target ? 'below' : 'meet', daily: round(daily, 0), target: target });
     return {
       ok: true, errors: [], stations: st, taktSec: takt, bottleneckIdx: bn,
       bottlenecks: st.filter(function (s) { return s.isBottleneck; }).map(function (s) { return s.name; }),
@@ -412,9 +430,9 @@ var GFTCore = (function () {
     lot = Math.floor(num(lot));
     aql = String(aql);
     var ci = AQLS.indexOf(aql);
-    if (ci < 0) return { ok: false, error: '不支援的 AQL：' + aql };
+    if (ci < 0) return { ok: false, error: 'aql', aql: aql };
     var code = codeLetter(lot, level);
-    if (!code) return { ok: false, error: '批量需為 2 以上的整數' };
+    if (!code) return { ok: false, error: 'lot' };
     var li = LETTERS.indexOf(code), cell = TABLE[code][ci], arrow = '', useIdx = li;
     if (cell === 'v') { arrow = 'down'; useIdx = li + 1; while (useIdx < LETTERS.length && !/^\d+$/.test(TABLE[LETTERS[useIdx]][ci])) useIdx++; }
     else if (cell === '^') { arrow = 'up'; useIdx = li - 1; while (useIdx >= 0 && !/^\d+$/.test(TABLE[LETTERS[useIdx]][ci])) useIdx--; }
@@ -448,7 +466,7 @@ var GFTCore = (function () {
   function parseRollQR(text) {
     var s = String(text == null ? '' : text).trim();
     var p = s.split('|').map(function (x) { return x.trim(); });
-    if (p.length < 2 || p[0].toUpperCase() !== 'ROLL') return { ok: false, error: '不是 ROLL| 格式' };
+    if (p.length < 2 || p[0].toUpperCase() !== 'ROLL') return { ok: false, error: 'roll' };
     var qty = p[3] != null && p[3] !== '' ? num(p[3]) : '';
     return { ok: true, roll: p[1] || '', dyeLot: p[2] || '', qty: isFinite(qty) ? qty : '', unit: 'yd', location: p[4] || '', extra: p.slice(5) };
   }
@@ -569,7 +587,7 @@ var GFTQR = (function () {
     return p;
   }
   function encode(text){
-    var bytes=utf8(text); var v=chooseVersion(bytes.length); if(!v) throw new Error('QR 內容太長 / QR payload too long');
+    var bytes=utf8(text); var v=chooseVersion(bytes.length); if(!v) throw new Error('QR payload too long');
     var cw=makeCodewords(bytes,v); var size=17+4*v;
     var base=newMatrix(size), reserved=[]; for(var i=0;i<size;i++) reserved.push(new Array(size).fill(false));
     drawFunction(base,v,reserved); placeData(base,reserved,cw);
@@ -590,9 +608,61 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GFTQR;
 
 </script>
 <script>
+var GFTLang = (function () {
+  var LANGS = ['zh-Hant', 'en', 'id', 'ja', 'pt-BR'];
+  var KEY = 'gft.lang';
+  var UI = {
+    'zh-Hant': { appTitle:'成衣現場工具（離線版）', appSub:'資料只存在本機瀏覽器，不會上傳', langLabel:'語言', tabBalance:'① 產線平衡', tabHourly:'② 小時產量', tabAql:'③ AQL 抽檢', tabInv:'④ 布捲盤點', tabData:'⑤ 備份／術語', lbTitle:'車縫產線平衡試算', lbShift:'班別工時（分鐘）', lbTarget:'目標日產量（件）', lbUnit:'SAM 單位', sec:'秒', min:'分', lbExample:'載入 Polo／T 恤 8 站範例', lbAdd:'＋ 新增站點', clear:'清空', station:'站點／工序', operators:'人數', result:'計算結果', hrTitle:'小時產量與效率看板', date:'日期', line:'產線', style:'款號', hrOps:'作業人數', hrSam:'款式 SAM（分）', hrTarget:'目標時產量（件／時）', hrStart:'時段起', hrEnd:'時段迄', hrRebuild:'依時段重建時段表', hrAddSlot:'＋ 加一個時段', hrSave:'儲存這筆紀錄', hrNew:'新增空白紀錄', hrCsv:'匯出 CSV（Excel 可開）', hrHint:'燈號：達成率 ≥100% 綠、≥90% 黃、<90% 紅。效率 % = 產出 × SAM(分) ÷（人數 × 工時分鐘）× 100。', slot:'時段', output:'實際產出', defects:'不良數', achieve:'達成率', eff:'效率', cum:'累計', light:'燈號', note:'停線／異常備註', hrSaved:'已儲存的紀錄', cumOut:'累計產出', avgEff:'平均效率', aqTitle:'AQL 成品抽檢', aqDate:'檢驗日期', aqStyle:'款號／PO', aqLot:'批量（件）', aqLevel:'檢驗水準', level1:'一般 I', level2:'一般 II', level3:'一般 III', inspector:'檢驗員', aqDefTitle:'瑕疵計數', aqDefHint:'點 ＋／－ 計數；每一項可切換 Critical／Major／Minor（預設只是常見歸類，以買方手冊為準）。', aqNewName:'自訂瑕疵名稱', aqAddDef:'＋ 新增瑕疵項目', aqResetDef:'計數歸零', aqVerdict:'判定結果', noteShort:'備註', aqSave:'儲存檢驗紀錄', aqPrint:'列印／存 PDF 報告', aqNew:'新增空白檢驗', aqSaved:'歷史檢驗紀錄', lot:'批量', verdict:'判定', excelAsk:'要存檔、寄給客人的 Excel 報告？', excelBody:'三語 AQL 抽檢報表：自動算樣本數、Ac/Re 並判定 PASS/FAIL，可直接列印 A4。US$9。', excelLink:'下載 Excel 完整版', ivTitle:'布捲／輔料盤點', ivRoll:'捲號／批號', ivDye:'缸號', ivItem:'料號／品名', ivSpec:'規格／顏色', qty:'數量', unit:'單位', yard:'碼', meter:'公尺', ivLoc:'儲位', ivSave:'新增／儲存', ivCancel:'取消編輯', ivScan:'掃碼', ivCsv:'匯出 CSV', ivLabels:'列印全部 QR 標籤', ivScanStop:'停止掃描', ivScanHint:'掃碼槍／手動貼上：ROLL|捲號|缸號|碼數|儲位', ivSearch:'搜尋（捲號、缸號、品名、顏色、儲位）', ivLocFilter:'篩選儲位', ivDyeFilter:'篩選缸號', allLoc:'全部儲位', allDye:'全部缸號', bkTitle:'備份與還原', bkHint:'所有資料只存在這台裝置的瀏覽器。換手機、清瀏覽器資料前請先匯出 JSON 備份。', bkExport:'匯出 JSON 備份', bkImport:'匯入 JSON 備份', glossTitle:'常用現場術語對照', colZh:'繁中', footer:'純離線單一 HTML 檔，無外部 CDN／字體／腳本。AQL 依 ANSI/ASQ Z1.4-2003 正常一次抽樣；合約以訂單載明的標準版本與買方手冊為準。', qrPrint:'列印這張標籤', close:'關閉', del:'刪', open:'開啟', edit:'編輯', print:'列印', emptyStations:'尚無站點，請按「新增站點」或載入範例。', emptySaved:'尚無儲存紀錄', emptyHist:'尚無歷史紀錄', emptyInv:'沒有符合的資料', takt:'節拍時間', bottleneck:'瓶頸站', bnCycle:'瓶頸週期', hourOut:'預估小時產量', dayOut:'預估日產量', balEff:'平衡率', balLoss:'平衡損失', totalOps:'總人數 / 總 SAM', minOps:'理論最少人數', cycle:'週期(秒)', vsTakt:'佔節拍', minForTakt:'達節拍最少人數', status:'狀態', isBn:'瓶頸', overTakt:'超過節拍', pitch:'Pitch 圖（山積表）', pitchSub:'各站週期時間 vs 節拍時間', tips:'建議', cycleAxis:'週期時間（秒）', pcs:'件', people:'人', cumTarget:'累計目標', cumAchieve:'累計達成率', avgEffK:'平均效率', defRate:'不良數 / 不良率', inputHrs:'投入工時', errShift:'班別工時需大於 0', errTarget:'目標日產量需大於 0', errStations:'至少要有一個站點（SAM 與人數需大於 0）', tipOver:'「{name}」週期 {cycle} 秒 > 節拍 {takt} 秒：建議加到 {minOps} 人（目前 {ops} 人），或拆分／改善工序。', tipLight:'「{name}」週期只有節拍的 {pct}%，負荷偏低：可考慮與相鄰輕負荷站合併，或支援瓶頸站。', tipBelow:'以目前瓶頸，預估日產 {daily} 件，低於目標 {target} 件。', tipMeet:'以目前瓶頸，預估日產 {daily} 件，可達成目標 {target} 件。', confirmClear:'清空所有站點？', confirmRebuild:'重建會清掉目前時段的數字，確定？', savedHourly:'已儲存 {date} {line}', confirmDel:'刪除這筆紀錄？', newStation:'新站點 {n}', storageFail:'無法寫入本機儲存（可能是無痕模式或空間不足），請匯出備份。', planItem:'項目', planCode:'樣本字碼', planN:'抽樣數 n', planAc:'Ac 允收', planRe:'Re 拒收', planLot:'批量 {lot}，一般水準 {level}', tableN:'{n}（表定）', arrowDown:'（↓ 向下箭頭，改用 {letter} 列）', arrowUp:'（↑ 向上箭頭，改用 {letter} 列）', fullInsp:'（樣本 ≥ 批量，全檢）', critRule:'約定 0 允收：出現 1 個即 FAIL（合約條件）', arrowNote:'Major 與 Minor 因箭頭規則對應不同樣本數（{a} 與 {b}），實務上通常抽兩者較大的數量，並依各自計畫判定。', needLot:'批量需為 2 以上的整數。', badAql:'不支援的 AQL：{aql}', passOk:'各類缺點皆在允收範圍內', clsCrit:'Critical 致命', clsMaj:'Major 嚴重', clsMin:'Minor 輕微', none:'（無）', dec:'減', inc:'加', confirmRmType:'刪除這個自訂瑕疵項目？', needValidLot:'請先輸入有效批量', savedInsp:'已儲存檢驗紀錄：{v}', confirmDelInsp:'刪除這筆檢驗紀錄？', rollsK:'捲數（篩選後）', allRolls:'全部 {n}', totalYd:'總碼數', totalM:'總公尺', needRoll:'請輸入捲號／批號', badQty:'數量需為 0 以上的數字', dupRoll:'捲號 {roll} 已存在，仍要新增一筆？', saveEdit:'儲存修改', confirmDelRoll:'刪除這筆布捲？', qrTitle:'QR 標籤：{roll}', noPrint:'沒有可列印的資料', badScan:'掃到的內容不是 ROLL|捲號|缸號|碼數|儲位 格式：{text}', noDetector:'此瀏覽器不支援鏡頭掃碼，請用掃碼槍或手動貼上 ROLL| 內容。', noCamera:'無法開啟鏡頭，請手動輸入。', aimQr:'請將 QR 對準鏡頭…', camFail:'鏡頭開啟失敗：{msg}', conv:'換算：{yd} 碼 ＝ {m} 公尺（1 yd = 0.9144 m）', convEmpty:'換算：—（1 yd = 0.9144 m）', badBackup:'不是本工具的備份檔', confirmImport:'匯入會覆蓋目前本機資料，確定？', importOk:'匯入完成，頁面將重新載入', importFail:'匯入失敗：{msg}', bkStatus:'目前儲存：小時紀錄 {h} 筆、AQL 檢驗 {a} 筆、布捲 {r} 筆。', reportTitle:'成品抽檢報告', dye:'缸號', item:'品名' },
+    en: { appTitle:'Garment Floor Tools (offline)', appSub:'Data stays in this browser and is not uploaded', langLabel:'Language', tabBalance:'① Line balance', tabHourly:'② Hourly output', tabAql:'③ AQL check', tabInv:'④ Roll stock', tabData:'⑤ Backup / terms', lbTitle:'Sewing line balance', lbShift:'Shift time (minutes)', lbTarget:'Daily target (pcs)', lbUnit:'SAM unit', sec:'sec', min:'min', lbExample:'Load 8-station polo / tee example', lbAdd:'＋ Add station', clear:'Clear', station:'Station / process', operators:'Operators', result:'Result', hrTitle:'Hourly output and efficiency', date:'Date', line:'Line', style:'Style', hrOps:'Operators', hrSam:'Style SAM (min)', hrTarget:'Target per hour (pcs)', hrStart:'From', hrEnd:'To', hrRebuild:'Rebuild slots from times', hrAddSlot:'＋ Add a slot', hrSave:'Save this record', hrNew:'New blank record', hrCsv:'Export CSV (opens in Excel)', hrHint:'Light: attainment ≥100% green, ≥90% yellow, <90% red. Efficiency % = output × SAM (min) ÷ (operators × minutes) × 100.', slot:'Slot', output:'Actual output', defects:'Defects', achieve:'Attainment', eff:'Efficiency', cum:'Running total', light:'Light', note:'Stop / issue note', hrSaved:'Saved records', cumOut:'Total output', avgEff:'Average efficiency', aqTitle:'AQL finished-goods check', aqDate:'Inspection date', aqStyle:'Style / PO', aqLot:'Lot size (pcs)', aqLevel:'Inspection level', level1:'General I', level2:'General II', level3:'General III', inspector:'Inspector', aqDefTitle:'Defect count', aqDefHint:'Tap ＋／－ to count. Each item can switch Critical / Major / Minor. The default is only a common grouping; the buyer manual wins.', aqNewName:'Custom defect name', aqAddDef:'＋ Add defect', aqResetDef:'Reset counts', aqVerdict:'Verdict', noteShort:'Note', aqSave:'Save inspection', aqPrint:'Print / save PDF report', aqNew:'New blank inspection', aqSaved:'Past inspections', lot:'Lot', verdict:'Verdict', excelAsk:'Need an Excel report you can save and send?', excelBody:'AQL inspection report: sample size, Ac/Re, and PASS/FAIL, ready to print on A4. US$9.', excelLink:'Download the Excel version', ivTitle:'Fabric roll and trim stock', ivRoll:'Roll / lot no.', ivDye:'Dye lot', ivItem:'Item', ivSpec:'Spec / color', qty:'Qty', unit:'Unit', yard:'Yard', meter:'Meter', ivLoc:'Location', ivSave:'Add / save', ivCancel:'Cancel edit', ivScan:'Scan', ivCsv:'Export CSV', ivLabels:'Print all QR labels', ivScanStop:'Stop scan', ivScanHint:'Scanner or paste: ROLL|roll|dye lot|yards|location', ivSearch:'Search (roll, dye lot, item, color, location)', ivLocFilter:'Filter location', ivDyeFilter:'Filter dye lot', allLoc:'All locations', allDye:'All dye lots', bkTitle:'Backup and restore', bkHint:'All data stays in this device’s browser. Export a JSON backup before changing phone or clearing browser data.', bkExport:'Export JSON backup', bkImport:'Import JSON backup', glossTitle:'Common floor terms', colZh:'Chinese', footer:'Offline single HTML file. No external CDN, font, or script. AQL follows ANSI/ASQ Z1.4-2003 normal single sampling. The contract follows the standard edition named on the order and the buyer manual.', qrPrint:'Print this label', close:'Close', del:'Del', open:'Open', edit:'Edit', print:'Print', emptyStations:'No stations yet. Tap Add station or load the example.', emptySaved:'No saved records', emptyHist:'No past inspections', emptyInv:'No matching rows', takt:'Takt time', bottleneck:'Bottleneck', bnCycle:'Bottleneck cycle', hourOut:'Estimated hourly output', dayOut:'Estimated daily output', balEff:'Balance efficiency', balLoss:'Balance loss', totalOps:'Total operators / total SAM', minOps:'Theoretical minimum operators', cycle:'Cycle (sec)', vsTakt:'Vs takt', minForTakt:'Min operators for takt', status:'Status', isBn:'Bottleneck', overTakt:'Over takt', pitch:'Pitch chart', pitchSub:'Station cycle time vs takt', tips:'Suggestions', cycleAxis:'Cycle time (sec)', pcs:'pcs', people:'people', cumTarget:'Running target', cumAchieve:'Running attainment', avgEffK:'Average efficiency', defRate:'Defects / defect rate', inputHrs:'Input hours', errShift:'Shift time must be greater than 0', errTarget:'Daily target must be greater than 0', errStations:'Need at least one station (SAM and operators must be greater than 0)', tipOver:'“{name}” cycle {cycle} sec > takt {takt} sec: raise to {minOps} people (now {ops}), or split / improve the process.', tipLight:'“{name}” cycle is only {pct}% of takt, load is low: consider combining with a nearby light station, or help the bottleneck.', tipBelow:'With the current bottleneck, estimated daily output is {daily} pcs, below the target of {target}.', tipMeet:'With the current bottleneck, estimated daily output is {daily} pcs, meeting the target of {target}.', confirmClear:'Clear all stations?', confirmRebuild:'Rebuild will clear the numbers in the current slots. Continue?', savedHourly:'Saved {date} {line}', confirmDel:'Delete this record?', newStation:'New station {n}', storageFail:'Cannot write local storage (private mode or no space). Please export a backup.', planItem:'Item', planCode:'Code letter', planN:'Sample n', planAc:'Ac accept', planRe:'Re reject', planLot:'Lot {lot}, general level {level}', tableN:'{n} (table)', arrowDown:' (↓ down arrow, use row {letter})', arrowUp:' (↑ up arrow, use row {letter})', fullInsp:' (sample ≥ lot, inspect 100%)', critRule:'Agreed accept 0: one found means FAIL (contract rule)', arrowNote:'Major and Minor land on different sample sizes because of arrows ({a} and {b}). Practice usually inspects the larger number and judges each plan on its own.', needLot:'Lot size must be a whole number of 2 or more.', badAql:'Unsupported AQL: {aql}', passOk:'Every defect class is within the accept limit', clsCrit:'Critical', clsMaj:'Major', clsMin:'Minor', none:'(none)', dec:'Minus', inc:'Plus', confirmRmType:'Delete this custom defect?', needValidLot:'Enter a valid lot size first', savedInsp:'Inspection saved: {v}', confirmDelInsp:'Delete this inspection?', rollsK:'Rolls (filtered)', allRolls:'all {n}', totalYd:'Total yards', totalM:'Total meters', needRoll:'Enter a roll / lot number', badQty:'Quantity must be 0 or more', dupRoll:'Roll {roll} already exists. Add another row anyway?', saveEdit:'Save changes', confirmDelRoll:'Delete this roll?', qrTitle:'QR label: {roll}', noPrint:'Nothing to print', badScan:'Scanned text is not ROLL|roll|dye lot|yards|location: {text}', noDetector:'This browser cannot scan with the camera. Use a scanner gun or paste the ROLL| text.', noCamera:'Cannot open the camera. Please type it in.', aimQr:'Point the camera at the QR…', camFail:'Camera failed: {msg}', conv:'Convert: {yd} yd = {m} m (1 yd = 0.9144 m)', convEmpty:'Convert: — (1 yd = 0.9144 m)', badBackup:'This is not a backup from this tool', confirmImport:'Import will overwrite current local data. Continue?', importOk:'Import done. The page will reload.', importFail:'Import failed: {msg}', bkStatus:'Saved now: {h} hourly records, {a} AQL checks, {r} rolls.', reportTitle:'Final inspection report', dye:'Dye lot', item:'Item' },
+    id: { appTitle:'Alat Lantai Garmen (luring)', appSub:'Data tetap di browser ini dan tidak diunggah', langLabel:'Bahasa', tabBalance:'① Keseimbangan lini', tabHourly:'② Hasil per jam', tabAql:'③ Cek AQL', tabInv:'④ Stok gulungan', tabData:'⑤ Cadangan / istilah', lbTitle:'Keseimbangan lini jahit', lbShift:'Waktu shift (menit)', lbTarget:'Target harian (pcs)', lbUnit:'Satuan SAM', sec:'detik', min:'menit', lbExample:'Muat contoh polo / kaos 8 stasiun', lbAdd:'＋ Tambah stasiun', clear:'Kosongkan', station:'Stasiun / proses', operators:'Operator', result:'Hasil', hrTitle:'Hasil per jam dan efisiensi', date:'Tanggal', line:'Lini', style:'Style', hrOps:'Jumlah operator', hrSam:'SAM style (menit)', hrTarget:'Target per jam (pcs)', hrStart:'Mulai', hrEnd:'Selesai', hrRebuild:'Buat ulang slot dari jam', hrAddSlot:'＋ Tambah satu slot', hrSave:'Simpan catatan ini', hrNew:'Catatan kosong baru', hrCsv:'Ekspor CSV (bisa dibuka di Excel)', hrHint:'Lampu: capaian ≥100% hijau, ≥90% kuning, <90% merah. Efisiensi % = hasil × SAM (menit) ÷ (operator × menit) × 100.', slot:'Slot', output:'Hasil nyata', defects:'Jumlah cacat', achieve:'Capaian', eff:'Efisiensi', cum:'Total berjalan', light:'Lampu', note:'Catatan stop / masalah', hrSaved:'Catatan tersimpan', cumOut:'Total hasil', avgEff:'Efisiensi rata-rata', aqTitle:'Cek AQL barang jadi', aqDate:'Tanggal inspeksi', aqStyle:'Style / PO', aqLot:'Ukuran lot (pcs)', aqLevel:'Level inspeksi', level1:'Umum I', level2:'Umum II', level3:'Umum III', inspector:'Inspektur', aqDefTitle:'Hitung cacat', aqDefHint:'Ketuk ＋／－ untuk hitung. Tiap item bisa diganti Critical / Major / Minor. Default hanya kelompok umum; buku buyer yang berlaku.', aqNewName:'Nama cacat sendiri', aqAddDef:'＋ Tambah cacat', aqResetDef:'Nolkan hitungan', aqVerdict:'Hasil keputusan', noteShort:'Catatan', aqSave:'Simpan inspeksi', aqPrint:'Cetak / simpan laporan PDF', aqNew:'Inspeksi kosong baru', aqSaved:'Riwayat inspeksi', lot:'Lot', verdict:'Keputusan', excelAsk:'Perlu laporan Excel untuk disimpan dan dikirim?', excelBody:'Laporan inspeksi AQL: jumlah sampel, Ac/Re, dan PASS/FAIL, siap cetak A4. US$9.', excelLink:'Unduh versi Excel', ivTitle:'Stok gulungan kain dan aksesoris', ivRoll:'No. gulungan / lot', ivDye:'Lot celup', ivItem:'Barang', ivSpec:'Spek / warna', qty:'Jumlah', unit:'Satuan', yard:'Yard', meter:'Meter', ivLoc:'Lokasi', ivSave:'Tambah / simpan', ivCancel:'Batal edit', ivScan:'Pindai', ivCsv:'Ekspor CSV', ivLabels:'Cetak semua label QR', ivScanStop:'Stop pindai', ivScanHint:'Scanner atau tempel: ROLL|gulungan|lot celup|yard|lokasi', ivSearch:'Cari (gulungan, lot celup, barang, warna, lokasi)', ivLocFilter:'Saring lokasi', ivDyeFilter:'Saring lot celup', allLoc:'Semua lokasi', allDye:'Semua lot celup', bkTitle:'Cadangan dan pulihkan', bkHint:'Semua data tetap di browser perangkat ini. Ekspor cadangan JSON sebelum ganti HP atau hapus data browser.', bkExport:'Ekspor cadangan JSON', bkImport:'Impor cadangan JSON', glossTitle:'Istilah lantai yang sering dipakai', colZh:'Mandarin', footer:'File HTML tunggal luring. Tanpa CDN, font, atau skrip luar. AQL mengikuti sampling tunggal normal ANSI/ASQ Z1.4-2003. Kontrak mengikuti edisi standar di order dan buku buyer.', qrPrint:'Cetak label ini', close:'Tutup', del:'Hapus', open:'Buka', edit:'Edit', print:'Cetak', emptyStations:'Belum ada stasiun. Ketuk Tambah stasiun atau muat contoh.', emptySaved:'Belum ada catatan tersimpan', emptyHist:'Belum ada riwayat inspeksi', emptyInv:'Tidak ada data yang cocok', takt:'Waktu takt', bottleneck:'Stasiun bottleneck', bnCycle:'Siklus bottleneck', hourOut:'Perkiraan hasil per jam', dayOut:'Perkiraan hasil harian', balEff:'Efisiensi keseimbangan', balLoss:'Kerugian keseimbangan', totalOps:'Total operator / total SAM', minOps:'Operator minimum teoretis', cycle:'Siklus (detik)', vsTakt:'Dibanding takt', minForTakt:'Operator min untuk takt', status:'Status', isBn:'Bottleneck', overTakt:'Lewat takt', pitch:'Diagram pitch', pitchSub:'Waktu siklus stasiun vs takt', tips:'Saran', cycleAxis:'Waktu siklus (detik)', pcs:'pcs', people:'orang', cumTarget:'Target berjalan', cumAchieve:'Capaian berjalan', avgEffK:'Efisiensi rata-rata', defRate:'Cacat / tingkat cacat', inputHrs:'Jam masuk', errShift:'Waktu shift harus lebih dari 0', errTarget:'Target harian harus lebih dari 0', errStations:'Perlu minimal satu stasiun (SAM dan operator harus lebih dari 0)', tipOver:'“{name}” siklus {cycle} detik > takt {takt} detik: naikkan ke {minOps} orang (sekarang {ops}), atau pecah / perbaiki proses.', tipLight:'“{name}” siklus hanya {pct}% dari takt, beban rendah: bisa digabung dengan stasiun ringan di dekatnya, atau bantu bottleneck.', tipBelow:'Dengan bottleneck sekarang, perkiraan hasil harian {daily} pcs, di bawah target {target}.', tipMeet:'Dengan bottleneck sekarang, perkiraan hasil harian {daily} pcs, mencapai target {target}.', confirmClear:'Kosongkan semua stasiun?', confirmRebuild:'Buat ulang akan menghapus angka slot sekarang. Lanjut?', savedHourly:'Tersimpan {date} {line}', confirmDel:'Hapus catatan ini?', newStation:'Stasiun baru {n}', storageFail:'Tidak bisa menulis penyimpanan lokal (mode pribadi atau ruang habis). Ekspor cadangan.', planItem:'Item', planCode:'Huruf kode', planN:'Sampel n', planAc:'Ac terima', planRe:'Re tolak', planLot:'Lot {lot}, level umum {level}', tableN:'{n} (tabel)', arrowDown:' (↓ panah turun, pakai baris {letter})', arrowUp:' (↑ panah naik, pakai baris {letter})', fullInsp:' (sampel ≥ lot, periksa 100%)', critRule:'Disepakati terima 0: ketemu 1 berarti FAIL (aturan kontrak)', arrowNote:'Major dan Minor kena jumlah sampel berbeda karena panah ({a} dan {b}). Praktiknya biasanya cek jumlah yang lebih besar, lalu nilai tiap rencana sendiri.', needLot:'Ukuran lot harus bilangan bulat 2 atau lebih.', badAql:'AQL tidak didukung: {aql}', passOk:'Semua kelas cacat masih dalam batas terima', clsCrit:'Critical', clsMaj:'Major', clsMin:'Minor', none:'(tidak ada)', dec:'Kurang', inc:'Tambah', confirmRmType:'Hapus item cacat sendiri ini?', needValidLot:'Isi ukuran lot yang sah dulu', savedInsp:'Inspeksi tersimpan: {v}', confirmDelInsp:'Hapus inspeksi ini?', rollsK:'Gulungan (setelah saring)', allRolls:'semua {n}', totalYd:'Total yard', totalM:'Total meter', needRoll:'Isi no. gulungan / lot', badQty:'Jumlah harus 0 atau lebih', dupRoll:'Gulungan {roll} sudah ada. Tetap tambah baris?', saveEdit:'Simpan perubahan', confirmDelRoll:'Hapus gulungan ini?', qrTitle:'Label QR: {roll}', noPrint:'Tidak ada data untuk dicetak', badScan:'Isi pindaian bukan format ROLL|gulungan|lot celup|yard|lokasi: {text}', noDetector:'Browser ini tidak bisa pindai dengan kamera. Pakai scanner atau tempel teks ROLL|.', noCamera:'Kamera tidak bisa dibuka. Ketik manual.', aimQr:'Arahkan kamera ke QR…', camFail:'Kamera gagal: {msg}', conv:'Konversi: {yd} yard = {m} meter (1 yd = 0.9144 m)', convEmpty:'Konversi: — (1 yd = 0.9144 m)', badBackup:'Ini bukan file cadangan alat ini', confirmImport:'Impor akan menimpa data lokal sekarang. Lanjut?', importOk:'Impor selesai. Halaman akan dimuat ulang.', importFail:'Impor gagal: {msg}', bkStatus:'Tersimpan sekarang: {h} catatan jam, {a} cek AQL, {r} gulungan.', reportTitle:'Laporan inspeksi akhir', dye:'Lot celup', item:'Barang' },
+    ja: { appTitle:'縫製現場ツール（オフライン）', appSub:'データはこのブラウザに残り、アップロードしません', langLabel:'言語', tabBalance:'① ラインバランス', tabHourly:'② 時間生産', tabAql:'③ AQL検査', tabInv:'④ 反物在庫', tabData:'⑤ バックアップ／用語', lbTitle:'縫製ラインバランス', lbShift:'シフト時間（分）', lbTarget:'日産目標（枚）', lbUnit:'SAMの単位', sec:'秒', min:'分', lbExample:'ポロ／Tシャツ8工程の例を読み込む', lbAdd:'＋ 工程を追加', clear:'クリア', station:'工程', operators:'人数', result:'計算結果', hrTitle:'時間生産と効率', date:'日付', line:'ライン', style:'品番', hrOps:'作業人数', hrSam:'品番のSAM（分）', hrTarget:'時間目標（枚／時）', hrStart:'開始', hrEnd:'終了', hrRebuild:'時間から枠を作り直す', hrAddSlot:'＋ 枠を1つ追加', hrSave:'この記録を保存', hrNew:'空白の記録を新規', hrCsv:'CSVを書き出す（Excelで開ける）', hrHint:'ランプ：達成率 ≥100% 緑、≥90% 黄、<90% 赤。効率 % = 生産 × SAM（分）÷（人数 × 分）× 100。', slot:'時間帯', output:'実生産', defects:'不良数', achieve:'達成率', eff:'効率', cum:'累計', light:'ランプ', note:'停止／異常メモ', hrSaved:'保存した記録', cumOut:'累計生産', avgEff:'平均効率', aqTitle:'AQL完成品検査', aqDate:'検査日', aqStyle:'品番／PO', aqLot:'ロット数（枚）', aqLevel:'検査水準', level1:'なみ I', level2:'なみ II', level3:'なみ III', inspector:'検査員', aqDefTitle:'欠点カウント', aqDefHint:'＋／－ で数えます。各項目は Critical／Major／Minor を切り替えられます。初期値はよくある分け方で、バイヤー手册が優先です。', aqNewName:'自分で付ける欠点名', aqAddDef:'＋ 欠点を追加', aqResetDef:'カウントをゼロに', aqVerdict:'判定', noteShort:'メモ', aqSave:'検査記録を保存', aqPrint:'印刷／PDF報告を保存', aqNew:'空白の検査を新規', aqSaved:'過去の検査', lot:'ロット', verdict:'判定', excelAsk:'保存して客先に送るExcel報告が必要ですか？', excelBody:'AQL検査報告：サンプル数、Ac/Re、PASS/FAILを出し、A4で印刷できます。US$9。', excelLink:'Excel版をダウンロード', ivTitle:'反物と副資材の在庫', ivRoll:'反番／ロット', ivDye:'染色ロット', ivItem:'品目', ivSpec:'規格／色', qty:'数量', unit:'単位', yard:'ヤード', meter:'メートル', ivLoc:'置き場', ivSave:'追加／保存', ivCancel:'編集をやめる', ivScan:'スキャン', ivCsv:'CSVを書き出す', ivLabels:'QRラベルを全部印刷', ivScanStop:'スキャン停止', ivScanHint:'スキャナまたは貼り付け：ROLL|反番|染色ロット|ヤード|置き場', ivSearch:'検索（反番、染色ロット、品目、色、置き場）', ivLocFilter:'置き場で絞る', ivDyeFilter:'染色ロットで絞る', allLoc:'すべての置き場', allDye:'すべての染色ロット', bkTitle:'バックアップと復元', bkHint:'データはこの端末のブラウザにだけ残ります。端末を替える前、またはブラウザデータを消す前に JSON を書き出してください。', bkExport:'JSONバックアップを書き出す', bkImport:'JSONバックアップを読み込む', glossTitle:'よく使う現場用語', colZh:'中国語', footer:'オフラインの単一HTMLです。外部CDN、フォント、スクリプトはありません。AQLは ANSI/ASQ Z1.4-2003 のナミ1回抜取です。契約は注文に書かれた規格の版とバイヤー手册に従います。', qrPrint:'このラベルを印刷', close:'閉じる', del:'削除', open:'開く', edit:'編集', print:'印刷', emptyStations:'工程がまだありません。「工程を追加」か例を読み込んでください。', emptySaved:'保存した記録はありません', emptyHist:'過去の検査はありません', emptyInv:'合うデータがありません', takt:'タクトタイム', bottleneck:'ボトルネック工程', bnCycle:'ボトルネックのサイクル', hourOut:'推定の時間生産', dayOut:'推定の日産', balEff:'バランス効率', balLoss:'バランス損失', totalOps:'合計人数 / 合計SAM', minOps:'理論上の最少人数', cycle:'サイクル（秒）', vsTakt:'タクト比', minForTakt:'タクトに必要な最少人数', status:'状態', isBn:'ボトルネック', overTakt:'タクト超過', pitch:'ピッチ図', pitchSub:'各工程のサイクル時間とタクト', tips:'提案', cycleAxis:'サイクル時間（秒）', pcs:'枚', people:'人', cumTarget:'累計目標', cumAchieve:'累計達成率', avgEffK:'平均効率', defRate:'不良数 / 不良率', inputHrs:'投入時間', errShift:'シフト時間は0より大きくしてください', errTarget:'日産目標は0より大きくしてください', errStations:'工程が少なくとも1つ必要です（SAMと人数は0より大きく）', tipOver:'「{name}」のサイクル {cycle} 秒 > タクト {takt} 秒：{minOps} 人に増やす（今は {ops} 人）か、工程を分ける／改善してください。', tipLight:'「{name}」のサイクルはタクトの {pct}% だけで、負荷が低いです。近くの軽い工程とまとめるか、ボトルネックを手伝えます。', tipBelow:'今のボトルネックでは、推定日産 {daily} 枚で、目標 {target} 枚に届きません。', tipMeet:'今のボトルネックでは、推定日産 {daily} 枚で、目標 {target} 枚に届きます。', confirmClear:'すべての工程をクリアしますか？', confirmRebuild:'作り直すと今の枠の数字が消えます。続けますか？', savedHourly:'保存しました {date} {line}', confirmDel:'この記録を削除しますか？', newStation:'新しい工程 {n}', storageFail:'端末内の保存に書けません（プライベートモードか容量不足）。バックアップを書き出してください。', planItem:'項目', planCode:'記号', planN:'サンプル n', planAc:'Ac 合格', planRe:'Re 不合格', planLot:'ロット {lot}、なみ水準 {level}', tableN:'{n}（表）', arrowDown:'（↓ 下向き矢印、{letter} の行を使う）', arrowUp:'（↑ 上向き矢印、{letter} の行を使う）', fullInsp:'（サンプル ≥ ロットのため全数検査）', critRule:'合格数 0 と約定：1つでもあれば FAIL（契約条件）', arrowNote:'矢印のため Major と Minor のサンプル数が違います（{a} と {b}）。実務では多い方を抜き、それぞれの計画で判定するのが普通です。', needLot:'ロット数は2以上の整数にしてください。', badAql:'対応していない AQL：{aql}', passOk:'どの欠点分類も合格の範囲内です', clsCrit:'Critical 致命', clsMaj:'Major 重大', clsMin:'Minor 軽微', none:'（なし）', dec:'減らす', inc:'増やす', confirmRmType:'この自分で付けた欠点を削除しますか？', needValidLot:'先に正しいロット数を入れてください', savedInsp:'検査を保存しました：{v}', confirmDelInsp:'この検査を削除しますか？', rollsK:'反数（絞り込み後）', allRolls:'全部 {n}', totalYd:'合計ヤード', totalM:'合計メートル', needRoll:'反番／ロットを入れてください', badQty:'数量は0以上にしてください', dupRoll:'反番 {roll} はすでにあります。それでも1行追加しますか？', saveEdit:'変更を保存', confirmDelRoll:'この反を削除しますか？', qrTitle:'QRラベル：{roll}', noPrint:'印刷できるデータがありません', badScan:'読み取った内容が ROLL|反番|染色ロット|ヤード|置き場 の形ではありません：{text}', noDetector:'このブラウザはカメラで読めません。スキャナを使うか、ROLL| の文字を貼ってください。', noCamera:'カメラを開けません。手で入力してください。', aimQr:'QRをカメラに合わせてください…', camFail:'カメラを開けませんでした：{msg}', conv:'換算：{yd} ヤード ＝ {m} メートル（1 yd = 0.9144 m）', convEmpty:'換算：—（1 yd = 0.9144 m）', badBackup:'このツールのバックアップではありません', confirmImport:'読み込むと今の端末内データを上書きします。続けますか？', importOk:'読み込みました。ページを再読み込みします。', importFail:'読み込み失敗：{msg}', bkStatus:'今の保存：時間記録 {h} 件、AQL検査 {a} 件、反 {r} 件。', reportTitle:'完成品検査報告', dye:'染色ロット', item:'品目' },
+    'pt-BR': { appTitle:'Ferramentas de Chão de Fábrica (offline)', appSub:'Os dados ficam neste navegador e não são enviados', langLabel:'Idioma', tabBalance:'① Balanceamento', tabHourly:'② Produção por hora', tabAql:'③ Checagem AQL', tabInv:'④ Estoque de rolos', tabData:'⑤ Backup / termos', lbTitle:'Balanceamento da linha de costura', lbShift:'Tempo do turno (minutos)', lbTarget:'Meta diária (pçs)', lbUnit:'Unidade do SAM', sec:'seg', min:'min', lbExample:'Carregar exemplo de polo / camiseta com 8 postos', lbAdd:'＋ Adicionar posto', clear:'Limpar', station:'Posto / processo', operators:'Operadores', result:'Resultado', hrTitle:'Produção por hora e eficiência', date:'Data', line:'Linha', style:'Modelo', hrOps:'Operadores', hrSam:'SAM do modelo (min)', hrTarget:'Meta por hora (pçs)', hrStart:'Início', hrEnd:'Fim', hrRebuild:'Refazer faixas pelos horários', hrAddSlot:'＋ Adicionar uma faixa', hrSave:'Salvar este registro', hrNew:'Novo registro em branco', hrCsv:'Exportar CSV (abre no Excel)', hrHint:'Luz: atingimento ≥100% verde, ≥90% amarelo, <90% vermelho. Eficiência % = produção × SAM (min) ÷ (operadores × minutos) × 100.', slot:'Faixa', output:'Produção real', defects:'Defeitos', achieve:'Atingimento', eff:'Eficiência', cum:'Acumulado', light:'Luz', note:'Nota de parada / problema', hrSaved:'Registros salvos', cumOut:'Produção total', avgEff:'Eficiência média', aqTitle:'Checagem AQL de peça pronta', aqDate:'Data da inspeção', aqStyle:'Modelo / PO', aqLot:'Tamanho do lote (pçs)', aqLevel:'Nível de inspeção', level1:'Geral I', level2:'Geral II', level3:'Geral III', inspector:'Inspetor', aqDefTitle:'Contagem de defeitos', aqDefHint:'Toque ＋／－ para contar. Cada item pode mudar Critical / Major / Minor. O padrão é só um agrupamento comum; vale o manual do comprador.', aqNewName:'Nome de defeito próprio', aqAddDef:'＋ Adicionar defeito', aqResetDef:'Zerar contagem', aqVerdict:'Resultado', noteShort:'Nota', aqSave:'Salvar inspeção', aqPrint:'Imprimir / salvar relatório PDF', aqNew:'Nova inspeção em branco', aqSaved:'Inspeções anteriores', lot:'Lote', verdict:'Resultado', excelAsk:'Precisa de um relatório Excel para salvar e enviar?', excelBody:'Relatório de inspeção AQL: tamanho da amostra, Ac/Re e PASS/FAIL, pronto para imprimir em A4. US$9.', excelLink:'Baixar a versão Excel', ivTitle:'Estoque de rolos de tecido e aviamentos', ivRoll:'Nº do rolo / lote', ivDye:'Lote de tingimento', ivItem:'Item', ivSpec:'Especificação / cor', qty:'Qtde', unit:'Unidade', yard:'Jarda', meter:'Metro', ivLoc:'Local', ivSave:'Adicionar / salvar', ivCancel:'Cancelar edição', ivScan:'Ler código', ivCsv:'Exportar CSV', ivLabels:'Imprimir todas as etiquetas QR', ivScanStop:'Parar leitura', ivScanHint:'Leitor ou colar: ROLL|rolo|lote de tingimento|jardas|local', ivSearch:'Buscar (rolo, lote de tingimento, item, cor, local)', ivLocFilter:'Filtrar local', ivDyeFilter:'Filtrar lote de tingimento', allLoc:'Todos os locais', allDye:'Todos os lotes de tingimento', bkTitle:'Backup e restauração', bkHint:'Todos os dados ficam no navegador deste aparelho. Exporte um backup JSON antes de trocar de celular ou limpar os dados do navegador.', bkExport:'Exportar backup JSON', bkImport:'Importar backup JSON', glossTitle:'Termos comuns do chão de fábrica', colZh:'Chinês', footer:'Arquivo HTML único e offline. Sem CDN, fonte ou script externo. O AQL segue a amostragem simples normal da ANSI/ASQ Z1.4-2003. O contrato segue a edição da norma citada no pedido e o manual do comprador.', qrPrint:'Imprimir esta etiqueta', close:'Fechar', del:'Excluir', open:'Abrir', edit:'Editar', print:'Imprimir', emptyStations:'Ainda não há postos. Toque em Adicionar posto ou carregue o exemplo.', emptySaved:'Nenhum registro salvo', emptyHist:'Nenhuma inspeção anterior', emptyInv:'Nenhuma linha correspondente', takt:'Tempo takt', bottleneck:'Posto gargalo', bnCycle:'Ciclo do gargalo', hourOut:'Produção horária estimada', dayOut:'Produção diária estimada', balEff:'Eficiência de balanceamento', balLoss:'Perda de balanceamento', totalOps:'Total de operadores / SAM total', minOps:'Mínimo teórico de operadores', cycle:'Ciclo (seg)', vsTakt:'Vs takt', minForTakt:'Mín. de operadores para o takt', status:'Status', isBn:'Gargalo', overTakt:'Acima do takt', pitch:'Gráfico de pitch', pitchSub:'Tempo de ciclo do posto vs takt', tips:'Sugestões', cycleAxis:'Tempo de ciclo (seg)', pcs:'pçs', people:'pessoas', cumTarget:'Meta acumulada', cumAchieve:'Atingimento acumulado', avgEffK:'Eficiência média', defRate:'Defeitos / taxa de defeito', inputHrs:'Horas de entrada', errShift:'O tempo do turno precisa ser maior que 0', errTarget:'A meta diária precisa ser maior que 0', errStations:'É preciso pelo menos um posto (SAM e operadores maiores que 0)', tipOver:'“{name}” ciclo {cycle} seg > takt {takt} seg: suba para {minOps} pessoas (agora {ops}), ou divida / melhore o processo.', tipLight:'“{name}” ciclo é só {pct}% do takt, carga baixa: dá para juntar com um posto leve perto, ou ajudar o gargalo.', tipBelow:'Com o gargalo atual, a produção diária estimada é {daily} pçs, abaixo da meta de {target}.', tipMeet:'Com o gargalo atual, a produção diária estimada é {daily} pçs, atingindo a meta de {target}.', confirmClear:'Limpar todos os postos?', confirmRebuild:'Refazer vai apagar os números das faixas atuais. Continuar?', savedHourly:'Salvo {date} {line}', confirmDel:'Excluir este registro?', newStation:'Novo posto {n}', storageFail:'Não foi possível gravar o armazenamento local (modo privado ou sem espaço). Exporte um backup.', planItem:'Item', planCode:'Letra', planN:'Amostra n', planAc:'Ac aceitar', planRe:'Re rejeitar', planLot:'Lote {lot}, nível geral {level}', tableN:'{n} (tabela)', arrowDown:' (↓ seta para baixo, usar a linha {letter})', arrowUp:' (↑ seta para cima, usar a linha {letter})', fullInsp:' (amostra ≥ lote, inspecionar 100%)', critRule:'Combinado aceitar 0: achar 1 significa FAIL (regra de contrato)', arrowNote:'Major e Minor caem em tamanhos de amostra diferentes por causa das setas ({a} e {b}). Na prática costuma-se inspecionar o maior número e julgar cada plano sozinho.', needLot:'O tamanho do lote precisa ser um número inteiro de 2 ou mais.', badAql:'AQL não suportado: {aql}', passOk:'Todas as classes de defeito estão dentro do limite de aceitação', clsCrit:'Critical', clsMaj:'Major', clsMin:'Minor', none:'(nenhum)', dec:'Menos', inc:'Mais', confirmRmType:'Excluir este defeito próprio?', needValidLot:'Informe primeiro um tamanho de lote válido', savedInsp:'Inspeção salva: {v}', confirmDelInsp:'Excluir esta inspeção?', rollsK:'Rolos (filtrados)', allRolls:'todos {n}', totalYd:'Total de jardas', totalM:'Total de metros', needRoll:'Informe o número do rolo / lote', badQty:'A quantidade precisa ser 0 ou mais', dupRoll:'O rolo {roll} já existe. Adicionar outra linha mesmo assim?', saveEdit:'Salvar alterações', confirmDelRoll:'Excluir este rolo?', qrTitle:'Etiqueta QR: {roll}', noPrint:'Nada para imprimir', badScan:'O texto lido não está no formato ROLL|rolo|lote de tingimento|jardas|local: {text}', noDetector:'Este navegador não lê com a câmera. Use um leitor ou cole o texto ROLL|.', noCamera:'Não foi possível abrir a câmera. Digite manualmente.', aimQr:'Aponte a câmera para o QR…', camFail:'Falha da câmera: {msg}', conv:'Conversão: {yd} jardas = {m} metros (1 yd = 0.9144 m)', convEmpty:'Conversão: — (1 yd = 0.9144 m)', badBackup:'Este não é um backup desta ferramenta', confirmImport:'A importação vai sobrescrever os dados locais atuais. Continuar?', importOk:'Importação concluída. A página vai recarregar.', importFail:'Falha na importação: {msg}', bkStatus:'Salvo agora: {h} registros por hora, {a} checagens AQL, {r} rolos.', reportTitle:'Relatório de inspeção final', dye:'Lote de tingimento', item:'Item' }
+  };
+  function detect() {
+    try { var saved = localStorage.getItem(KEY); if (LANGS.indexOf(saved) >= 0) return saved; } catch (e) {}
+    var list = [];
+    try { list = navigator.languages && navigator.languages.length ? Array.prototype.slice.call(navigator.languages) : []; } catch (e) {}
+    if (!list.length) list = [navigator.language || ''];
+    for (var i = 0; i < list.length; i++) {
+      var l = String(list[i] || '').toLowerCase();
+      if (l.indexOf('zh') === 0) return 'zh-Hant';
+      if (l.indexOf('id') === 0 || l === 'in' || l.indexOf('in-') === 0) return 'id';
+      if (l.indexOf('ja') === 0) return 'ja';
+      if (l.indexOf('pt') === 0) return 'pt-BR';
+      if (l.indexOf('en') === 0) return 'en';
+    }
+    return 'zh-Hant';
+  }
+  var lang = detect();
+  function t(key, vars) {
+    var pack = UI[lang] || UI['zh-Hant'];
+    var s = pack[key] || UI['zh-Hant'][key] || key;
+    if (vars) Object.keys(vars).forEach(function (k) { s = String(s).split('{' + k + '}').join(vars[k]); });
+    return s;
+  }
+  function applyDom() {
+    document.documentElement.lang = lang;
+    document.title = t('appTitle');
+    document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder'))); });
+    var sel = document.getElementById('langSel');
+    if (sel) sel.value = lang;
+  }
+  function setLang(next, rerender) {
+    if (LANGS.indexOf(next) < 0) return;
+    lang = next;
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    applyDom();
+    if (rerender) rerender();
+  }
+  return { t: t, applyDom: applyDom, setLang: setLang, get lang() { return lang; }, detect: detect };
+})();
+</script>
+<script>
 (function () {
 'use strict';
 var C = GFTCore, Q = GFTQR;
+var t = function (key, vars) { return GFTLang.t(key, vars); };
 var $ = function (id) { return document.getElementById(id); };
 var PREFIX = 'gft.offline.';
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -601,7 +671,16 @@ function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.g
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 var storageOK = true;
 function load(key, def) { try { var s = localStorage.getItem(PREFIX + key); return s ? JSON.parse(s) : def; } catch (e) { return def; } }
-function save(key, val) { try { localStorage.setItem(PREFIX + key, JSON.stringify(val)); storageOK = true; return true; } catch (e) { storageOK = false; alert('無法寫入本機儲存（可能是無痕模式或空間不足），請匯出備份。'); return false; } }
+function save(key, val) { try { localStorage.setItem(PREFIX + key, JSON.stringify(val)); storageOK = true; return true; } catch (e) { storageOK = false; alert(t('storageFail')); return false; } }
+function labelsOf(table) { return Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) { return th.textContent; }); }
+function withLabels(html, labels) {
+  var box = document.createElement('tbody');
+  box.innerHTML = html;
+  Array.prototype.forEach.call(box.querySelectorAll('tr'), function (tr) {
+    Array.prototype.forEach.call(tr.children, function (td, i) { if (labels[i]) td.setAttribute('data-label', labels[i]); });
+  });
+  return box.innerHTML;
+}
 function download(name, text, mime) {
   var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
@@ -628,35 +707,40 @@ function lbRenderTable() {
     return '<tr><td>' + (i + 1) + '</td><td><input data-i="' + i + '" data-f="name" value="' + esc(s.name) + '" style="min-width:150px"></td>' +
       '<td><input data-i="' + i + '" data-f="sam" type="number" inputmode="decimal" step="0.1" value="' + esc(s.sam) + '"></td>' +
       '<td><input data-i="' + i + '" data-f="ops" type="number" inputmode="numeric" min="1" step="1" value="' + esc(s.ops) + '"></td>' +
-      '<td><button class="btn danger small" data-del="' + i + '">刪</button></td></tr>';
-  }).join('') || '<tr><td colspan="5" class="muted">尚無站點，請按「新增站點」或載入範例。</td></tr>';
+      '<td><button class="btn danger small" data-del="' + i + '">' + t('del') + '</button></td></tr>';
+  }).join('') || '<tr><td colspan="5" class="muted">' + t('emptyStations') + '</td></tr>';
+  tb.innerHTML = withLabels(tb.innerHTML, labelsOf($('lbTable')));
 }
 function lbCalc() {
   save('balance', lb);
   var res = C.lineBalance(lb), out = $('lbOut');
   // clear highlight
   $('lbTable').querySelectorAll('tbody tr').forEach(function (tr) { tr.classList.remove('bn'); });
-  if (!res.ok) { out.innerHTML = '<p class="note">' + esc(res.errors.join('；')) + '</p>'; return; }
+  if (!res.ok) { out.innerHTML = '<p class="note">' + esc(res.errors.map(function (c) { return t(c === 'shift' ? 'errShift' : c === 'target' ? 'errTarget' : 'errStations'); }).join(' ')) + '</p>'; return; }
   res.stations.forEach(function (s) { if (s.isBottleneck) { var tr = $('lbTable').querySelector('tbody tr:nth-child(' + (s.idx + 1) + ')'); if (tr) tr.classList.add('bn'); } });
-  var unitLabel = lb.samUnit === 'min' ? '分' : '秒';
+  var unitLabel = lb.samUnit === 'min' ? t('min') : t('sec');
   var h = '<div class="kpis">' +
-    kpi('節拍時間 Takt', r2(res.taktSec) + ' 秒') +
-    kpi('瓶頸站 Bottleneck', esc(res.bottlenecks.join('、')), true) +
-    kpi('瓶頸週期', r2(res.bottleneckCycle) + ' 秒') +
-    kpi('預估小時產量', r2(res.hourlyOutput) + ' 件') +
-    kpi('預估日產量', r2(res.dailyOutput, 0) + ' 件', !res.meetsTarget) +
-    kpi('平衡率 Line Eff.', r2(res.balanceEff) + ' %') +
-    kpi('平衡損失 Balance Loss', r2(res.balanceLoss) + ' %') +
-    kpi('總人數 / 總 SAM', res.totalOps + ' 人 / ' + r2(lb.samUnit === 'min' ? res.totalSamSec / 60 : res.totalSamSec) + ' ' + unitLabel) +
-    kpi('理論最少人數', r2(res.theoreticalOps, 2) + ' 人') +
+    kpi(t('takt'), r2(res.taktSec) + ' ' + t('sec')) +
+    kpi(t('bottleneck'), esc(res.bottlenecks.join(', ')), true) +
+    kpi(t('bnCycle'), r2(res.bottleneckCycle) + ' ' + t('sec')) +
+    kpi(t('hourOut'), r2(res.hourlyOutput) + ' ' + t('pcs')) +
+    kpi(t('dayOut'), r2(res.dailyOutput, 0) + ' ' + t('pcs'), !res.meetsTarget) +
+    kpi(t('balEff'), r2(res.balanceEff) + ' %') +
+    kpi(t('balLoss'), r2(res.balanceLoss) + ' %') +
+    kpi(t('totalOps'), res.totalOps + ' ' + t('people') + ' / ' + r2(lb.samUnit === 'min' ? res.totalSamSec / 60 : res.totalSamSec) + ' ' + unitLabel) +
+    kpi(t('minOps'), r2(res.theoreticalOps, 2) + ' ' + t('people')) +
     '</div>';
-  h += '<div class="tablewrap"><table><thead><tr><th>#</th><th>站點</th><th>SAM(' + unitLabel + ')</th><th>人數</th><th>週期(秒)</th><th>佔節拍</th><th>達節拍最少人數</th><th>狀態</th></tr></thead><tbody>' +
-    res.stations.map(function (s) {
+  var heads = ['#', t('station'), 'SAM (' + unitLabel + ')', t('operators'), t('cycle'), t('vsTakt'), t('minForTakt'), t('status')];
+  h += '<div class="tablewrap"><table class="stack"><thead><tr>' + heads.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    withLabels(res.stations.map(function (s) {
       return '<tr' + (s.isBottleneck ? ' class="bn"' : '') + '><td>' + (s.idx + 1) + '</td><td>' + esc(s.name) + '</td><td>' + esc(s.sam) + '</td><td>' + s.ops + '</td><td>' + r2(s.cycle) + '</td><td>' + r2(s.utilVsTakt, 0) + '%</td><td>' + s.minOpsForTakt + '</td><td>' +
-        (s.isBottleneck ? '🔴 瓶頸' : '') + (s.overTakt ? ' ⚠ 超過節拍' : '') + '</td></tr>';
-    }).join('') + '</tbody></table></div>';
-  h += '<h3>Pitch 圖（山積表）<span class="tri"> — 各站週期時間 vs 節拍時間</span></h3><div class="chart">' + pitchSVG(res) + '</div>';
-  h += '<h3>建議</h3><ul class="tips">' + res.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+        (s.isBottleneck ? t('isBn') : '') + (s.overTakt ? ' ' + t('overTakt') : '') + '</td></tr>';
+    }).join(''), heads) + '</tbody></table></div>';
+  h += '<h3>' + t('pitch') + ' — ' + t('pitchSub') + '</h3><div class="chart">' + pitchSVG(res) + '</div>';
+  h += '<h3>' + t('tips') + '</h3><ul class="tips">' + res.tips.map(function (tip) {
+    var msg = tip.code === 'over' ? t('tipOver', tip) : tip.code === 'light' ? t('tipLight', tip) : tip.code === 'below' ? t('tipBelow', tip) : t('tipMeet', tip);
+    return '<li>' + esc(msg) + '</li>';
+  }).join('') + '</ul>';
   out.innerHTML = h;
 }
 function kpi(label, val, bad) { return '<div class="kpi' + (bad ? ' bad' : '') + '"><small>' + label + '</small><b>' + val + '</b></div>'; }
@@ -669,19 +753,19 @@ function pitchSVG(res) {
   var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pitch 圖" font-family="sans-serif" font-size="11">';
   var steps = 4;
   for (var g = 0; g <= steps; g++) { var v = maxV * g / steps, yy = y(v); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e2e5e0"/><text x="' + (L - 4) + '" y="' + (yy + 4) + '" text-anchor="end" fill="#5d6b73">' + Math.round(v) + '</text>'; }
-  s += '<text transform="translate(12,' + (T + ph / 2) + ') rotate(-90)" text-anchor="middle" fill="#5d6b73">週期時間（秒）</text>';
+  s += '<text transform="translate(12,' + (T + ph / 2) + ') rotate(-90)" text-anchor="middle" fill="#5d6b73">' + esc(t('cycleAxis')) + '</text>';
   st.forEach(function (x, i) {
     var cx = L + pw / n * (i + 0.5), yy = y(x.cycle);
     var col = x.isBottleneck ? '#c0392b' : x.overTakt ? '#e67e22' : '#1f4e79';
     s += '<rect x="' + (cx - bw / 2) + '" y="' + yy + '" width="' + bw + '" height="' + (T + ph - yy) + '" fill="' + col + '" rx="3"/>';
     s += '<text x="' + cx + '" y="' + (yy - 4) + '" text-anchor="middle" fill="#1d2327">' + C.round(x.cycle, 1) + '</text>';
-    if (x.isBottleneck) s += '<text x="' + cx + '" y="' + (yy - 17) + '" text-anchor="middle" fill="#c0392b" font-weight="bold">瓶頸</text>';
+    if (x.isBottleneck) s += '<text x="' + cx + '" y="' + (yy - 17) + '" text-anchor="middle" fill="#c0392b" font-weight="bold">' + esc(t('isBn')) + '</text>';
     var nm = x.name.length > 9 ? x.name.slice(0, 9) + '…' : x.name;
     s += '<text transform="translate(' + cx + ',' + (T + ph + 12) + ') rotate(35)" fill="#1d2327">' + esc((i + 1) + '. ' + nm) + '</text>';
   });
   var ty = y(res.taktSec);
   s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ty + '" y2="' + ty + '" stroke="#d00" stroke-width="2" stroke-dasharray="7 5"/>';
-  s += '<text x="' + (W - R) + '" y="' + (ty - 5) + '" text-anchor="end" fill="#d00" font-weight="bold">節拍 Takt ' + C.round(res.taktSec, 1) + ' 秒</text>';
+  s += '<text x="' + (W - R) + '" y="' + (ty - 5) + '" text-anchor="end" fill="#d00" font-weight="bold">' + esc(t('takt')) + ' ' + C.round(res.taktSec, 1) + ' ' + esc(t('sec')) + '</text>';
   s += '</svg>';
   return s;
 }
@@ -697,8 +781,8 @@ $('lbTable').addEventListener('click', function (e) {
 });
 ['lbShift', 'lbTarget', 'lbUnit'].forEach(function (id) { $(id).addEventListener('input', function () { lb.shiftMin = $('lbShift').value; lb.targetQty = $('lbTarget').value; lb.samUnit = $('lbUnit').value; lbCalc(); }); });
 $('lbExample').addEventListener('click', function () { lb.samUnit = 'sec'; lb.stations = C.POLO_EXAMPLE.map(function (s) { return Object.assign({}, s); }); lbRenderTable(); lbCalc(); });
-$('lbAdd').addEventListener('click', function () { lb.stations.push({ name: '新站點 ' + (lb.stations.length + 1), sam: '', ops: 1 }); lbRenderTable(); lbCalc(); });
-$('lbClear').addEventListener('click', function () { if (confirm('清空所有站點？')) { lb.stations = []; lbRenderTable(); lbCalc(); } });
+$('lbAdd').addEventListener('click', function () { lb.stations.push({ name: t('newStation', { n: lb.stations.length + 1 }), sam: '', ops: 1 }); lbRenderTable(); lbCalc(); });
+$('lbClear').addEventListener('click', function () { if (confirm(t('confirmClear'))) { lb.stations = []; lbRenderTable(); lbCalc(); } });
 lbRenderTable(); lbCalc();
 
 /* ================= 2. HOURLY ================= */
@@ -718,11 +802,12 @@ function hrRender() {
       '<td><input data-i="' + i + '" data-f="defects" type="number" inputmode="numeric" value="' + esc(s.defects) + '"></td>' +
       '<td>' + (r.recorded ? r2(r.achieve, 1) + '%' : '—') + '</td><td>' + (r.recorded ? r2(r.eff, 1) + '%' : '—') + '</td><td>' + r.cum + '</td><td>' + lightDot(r.light) + '</td>' +
       '<td><input data-i="' + i + '" data-f="note" value="' + esc(s.note) + '" style="min-width:120px"></td>' +
-      '<td><button class="btn danger small" data-del="' + i + '">刪</button></td></tr>';
+      '<td><button class="btn danger small" data-del="' + i + '">' + t('del') + '</button></td></tr>';
   }).join('');
-  $('hrKpi').innerHTML = kpi('累計產出', res.totalOutput + ' 件') + kpi('累計目標', r2(res.cumTarget, 0) + ' 件') +
-    kpi('累計達成率', r2(res.cumAchieve, 1) + ' % ' + lightDot(res.light)) + kpi('平均效率', r2(res.avgEff, 1) + ' %') +
-    kpi('不良數 / 不良率', res.totalDefects + ' / ' + r2(res.defectRate, 2) + '%') + kpi('投入工時', r2(res.inputMin / 60, 2) + ' 人·時');
+  $('hrTable').querySelector('tbody').innerHTML = withLabels($('hrTable').querySelector('tbody').innerHTML, labelsOf($('hrTable')));
+  $('hrKpi').innerHTML = kpi(t('cumOut'), res.totalOutput + ' ' + t('pcs')) + kpi(t('cumTarget'), r2(res.cumTarget, 0) + ' ' + t('pcs')) +
+    kpi(t('cumAchieve'), r2(res.cumAchieve, 1) + ' % ' + lightDot(res.light)) + kpi(t('avgEffK'), r2(res.avgEff, 1) + ' %') +
+    kpi(t('defRate'), res.totalDefects + ' / ' + r2(res.defectRate, 2) + '%') + kpi(t('inputHrs'), r2(res.inputMin / 60, 2));
   save('hourlyDraft', hr);
   hrRenderSaved();
 }
@@ -730,14 +815,15 @@ function hrRenderSaved() {
   $('hrSaved').querySelector('tbody').innerHTML = hrList.slice().sort(function (a, b) { return (b.date + b.line).localeCompare(a.date + a.line); }).map(function (b) {
     var res = C.hourlyBoard(b);
     return '<tr><td>' + esc(b.date) + '</td><td>' + esc(b.line) + '</td><td>' + esc(b.style) + '</td><td>' + res.totalOutput + '</td><td>' + r2(res.avgEff, 1) + '%</td><td>' +
-      '<button class="btn sec small" data-open="' + b.id + '">開啟</button><button class="btn danger small" data-rm="' + b.id + '">刪除</button></td></tr>';
-  }).join('') || '<tr><td colspan="6" class="muted">尚無儲存紀錄</td></tr>';
+      '<button class="btn sec small" data-open="' + b.id + '">' + t('open') + '</button><button class="btn danger small" data-rm="' + b.id + '">' + t('del') + '</button></td></tr>';
+  }).join('') || '<tr><td colspan="6" class="muted">' + t('emptySaved') + '</td></tr>';
+  $('hrSaved').querySelector('tbody').innerHTML = withLabels($('hrSaved').querySelector('tbody').innerHTML, labelsOf($('hrSaved')));
 }
 $('hrTable').addEventListener('input', function (e) { var t = e.target; if (t.dataset.i == null) return; hr.slots[+t.dataset.i][t.dataset.f] = t.value; hrRender(); });
 $('hrTable').addEventListener('click', function (e) { var b = e.target.closest('button[data-del]'); if (!b) return; hr.slots.splice(+b.dataset.del, 1); hrRender(); });
 ['hrDate', 'hrLine', 'hrStyle', 'hrOps', 'hrSam', 'hrTarget'].forEach(function (id) { $(id).addEventListener('input', hrRender); });
 $('hrRebuild').addEventListener('click', function () {
-  if (hr.slots.some(function (s) { return s.output !== '' && s.output != null; }) && !confirm('重建會清掉目前時段的數字，確定？')) return;
+  if (hr.slots.some(function (s) { return s.output !== '' && s.output != null; }) && !confirm(t('confirmRebuild'))) return;
   hr.slots = C.defaultSlots($('hrStart').value || '08:00', $('hrEnd').value || '17:00'); hrRender();
 });
 $('hrAddSlot').addEventListener('click', function () { hr.slots.push({ label: '', minutes: 60, output: '', defects: '', note: '' }); hrRender(); });
@@ -746,13 +832,13 @@ $('hrSave').addEventListener('click', function () {
   var i = hrList.findIndex(function (b) { return b.id === hr.id; });
   var copy = JSON.parse(JSON.stringify(hr));
   if (i >= 0) hrList[i] = copy; else hrList.push(copy);
-  if (save('hourly', hrList)) { hrRenderSaved(); alert('已儲存 ' + hr.date + ' ' + hr.line); }
+  if (save('hourly', hrList)) { hrRenderSaved(); alert(t('savedHourly', { date: hr.date, line: hr.line })); }
 });
 $('hrNew').addEventListener('click', function () { hr = newBoard(); hrFillForm(); hrRender(); });
 $('hrSaved').addEventListener('click', function (e) {
   var o = e.target.closest('button[data-open]'), d = e.target.closest('button[data-rm]');
   if (o) { var b = hrList.find(function (x) { return x.id === o.dataset.open; }); if (b) { hr = JSON.parse(JSON.stringify(b)); hrFillForm(); hrRender(); window.scrollTo(0, 0); } }
-  if (d && confirm('刪除這筆紀錄？')) { hrList = hrList.filter(function (x) { return x.id !== d.dataset.rm; }); save('hourly', hrList); hrRenderSaved(); }
+  if (d && confirm(t('confirmDel'))) { hrList = hrList.filter(function (x) { return x.id !== d.dataset.rm; }); save('hourly', hrList); hrRenderSaved(); }
 });
 function hourlyCSVRows(list) {
   var rows = [['日期 Date', '產線 Line', '款號 Style', '人數 Operators', 'SAM(分)', '目標時產量 Target/h', '時段 Slot', '實際產出 Output', '不良數 Defects', '達成率 Achieve%', '效率 Eff%', '累計產出 Cum', '燈號 Light', '備註 Note']];
@@ -776,20 +862,20 @@ hrFillForm(); hrRender();
 
 /* ================= 3. AQL ================= */
 var DEF_DEFAULT = [
-  { name: '斷針殘留', en: 'Needle fragment', id: 'Sisa jarum patah', cls: 'critical' },
-  { name: '破損／破洞', en: 'Hole / damage', id: 'Berlubang / rusak', cls: 'critical' },
-  { name: '跳針', en: 'Skip stitch', id: 'Jahitan loncat', cls: 'major' },
-  { name: '斷線', en: 'Broken stitch', id: 'Jahitan putus', cls: 'major' },
-  { name: '爆縫／開縫', en: 'Open seam', id: 'Jahitan jebol', cls: 'major' },
-  { name: '污漬', en: 'Stain / dirty', id: 'Noda / kotor', cls: 'major' },
-  { name: '尺寸超差', en: 'Measurement out of tolerance', id: 'Ukuran di luar toleransi', cls: 'major' },
-  { name: '色差', en: 'Shade variation', id: 'Beda warna', cls: 'major' },
-  { name: '車縫歪斜', en: 'Crooked / twisted seam', id: 'Jahitan miring / melintir', cls: 'major' },
-  { name: '鈕扣不良', en: 'Defective button', id: 'Kancing rusak', cls: 'major' },
-  { name: '拉鍊不良', en: 'Defective zipper', id: 'Resleting rusak', cls: 'major' },
-  { name: '起縐', en: 'Puckering', id: 'Kerutan', cls: 'minor' },
-  { name: '線頭未剪', en: 'Uncut thread end', id: 'Sisa benang', cls: 'minor' },
-  { name: '針距不良', en: 'Uneven stitch density', id: 'Jarak jahitan tidak rata', cls: 'minor' }
+  { name: '斷針殘留', en: 'Needle fragment', id: 'Sisa jarum patah', ja: '折れ針残り', pt: 'Fragmento de agulha', cls: 'critical' },
+  { name: '破損／破洞', en: 'Hole / damage', id: 'Berlubang / rusak', ja: '破れ / 穴', pt: 'Furo / dano', cls: 'critical' },
+  { name: '跳針', en: 'Skip stitch', id: 'Jahitan loncat', ja: 'とび', pt: 'Ponto falhado', cls: 'major' },
+  { name: '斷線', en: 'Broken stitch', id: 'Jahitan putus', ja: '糸切れ', pt: 'Ponto rompido', cls: 'major' },
+  { name: '爆縫／開縫', en: 'Open seam', id: 'Jahitan jebol', ja: '縫い目開き', pt: 'Costura aberta', cls: 'major' },
+  { name: '污漬', en: 'Stain / dirty', id: 'Noda / kotor', ja: '汚れ', pt: 'Mancha / sujeira', cls: 'major' },
+  { name: '尺寸超差', en: 'Measurement out of tolerance', id: 'Ukuran di luar toleransi', ja: '寸法公差外れ', pt: 'Medida fora da tolerância', cls: 'major' },
+  { name: '色差', en: 'Shade variation', id: 'Beda warna', ja: '色差', pt: 'Diferença de tonalidade', cls: 'major' },
+  { name: '車縫歪斜', en: 'Crooked / twisted seam', id: 'Jahitan miring / melintir', ja: '縫い目のゆがみ / ねじれ', pt: 'Costura torta / torcida', cls: 'major' },
+  { name: '鈕扣不良', en: 'Defective button', id: 'Kancing rusak', ja: 'ボタン不良', pt: 'Botão com defeito', cls: 'major' },
+  { name: '拉鍊不良', en: 'Defective zipper', id: 'Resleting rusak', ja: 'ファスナー不良', pt: 'Zíper com defeito', cls: 'major' },
+  { name: '起縐', en: 'Puckering', id: 'Kerutan', ja: 'パッカリング', pt: 'Franzido', cls: 'minor' },
+  { name: '線頭未剪', en: 'Uncut thread end', id: 'Sisa benang', ja: '糸始末不良', pt: 'Ponta de linha', cls: 'minor' },
+  { name: '針距不良', en: 'Uneven stitch density', id: 'Jarak jahitan tidak rata', ja: '針目のむら', pt: 'Densidade de ponto irregular', cls: 'minor' }
 ];
 var defTypes = load('defectTypes', null) || DEF_DEFAULT.map(function (d) { return Object.assign({ key: uid() }, d); });
 var aqList = load('aql', []);
@@ -800,46 +886,49 @@ function aqFill() { $('aqDate').value = aq.date; $('aqStyle').value = aq.style; 
 function aqRead() { aq.date = $('aqDate').value; aq.style = $('aqStyle').value; aq.lot = $('aqLot').value; aq.level = $('aqLevel').value; aq.majorAql = $('aqMaj').value; aq.minorAql = $('aqMin').value; aq.inspector = $('aqInspector').value; aq.note = $('aqNote').value; }
 function aqTotals() { var t = { critical: 0, major: 0, minor: 0 }; defTypes.forEach(function (d) { t[d.cls] += C.num(aq.counts[d.key]) || 0; }); return t; }
 function planText(p, label) {
-  if (!p.ok) return '<p class="note">' + esc(label + '：' + p.error) + '</p>';
-  var arrow = p.arrow === 'down' ? '（↓ 向下箭頭，改用 ' + p.usedLetter + ' 列）' : p.arrow === 'up' ? '（↑ 向上箭頭，改用 ' + p.usedLetter + ' 列）' : '';
-  return '<tr><td>' + label + ' AQL ' + p.aql + '</td><td>' + p.code + arrow + '</td><td>' + p.sample + (p.fullInspection ? '（樣本 ≥ 批量，全檢）' : '') + '</td><td>' + p.ac + '</td><td>' + p.re + '</td></tr>';
+  if (!p.ok) return '<p class="note">' + esc(label + ': ' + planErr(p)) + '</p>';
+  var arrow = p.arrow === 'down' ? t('arrowDown', { letter: p.usedLetter }) : p.arrow === 'up' ? t('arrowUp', { letter: p.usedLetter }) : '';
+  return '<tr><td>' + label + ' AQL ' + p.aql + '</td><td>' + p.code + arrow + '</td><td>' + p.sample + (p.fullInspection ? t('fullInsp') : '') + '</td><td>' + p.ac + '</td><td>' + p.re + '</td></tr>';
 }
+function planErr(p) { return p.error === 'aql' ? t('badAql', { aql: p.aql }) : t('needLot'); }
 function aqRender(keepDefects) {
   aqRead();
   var mp = C.aqlPlan(aq.lot, aq.level, aq.majorAql), np = C.aqlPlan(aq.lot, aq.level, aq.minorAql);
   var code = C.codeLetter(aq.lot, aq.level);
-  $('aqPlan').innerHTML = !code ? '<p class="note">批量需為 2 以上的整數。</p>' :
-    '<div class="tablewrap"><table><thead><tr><th>項目</th><th>樣本字碼 Code</th><th>抽樣數 n</th><th>Ac 允收</th><th>Re 拒收</th></tr></thead><tbody>' +
-    '<tr><td>批量 ' + esc(aq.lot) + '，一般水準 ' + esc(aq.level) + '</td><td>' + code + '</td><td>' + C.SAMPLE_N[code] + '（表定）</td><td>—</td><td>—</td></tr>' +
-    planText(mp, 'Major') + planText(np, 'Minor') + '<tr><td>Critical</td><td colspan="4">約定 0 允收：出現 1 個即 FAIL（合約條件）</td></tr></tbody></table></div>' +
-    (mp.ok && np.ok && mp.sample !== np.sample ? '<p class="note">Major 與 Minor 因箭頭規則對應不同樣本數（' + mp.sample + ' 與 ' + np.sample + '），實務上通常抽兩者較大的數量，並依各自計畫判定。</p>' : '');
+  var planHeads = [t('planItem'), t('planCode'), t('planN'), t('planAc'), t('planRe')];
+  $('aqPlan').innerHTML = !code ? '<p class="note">' + t('needLot') + '</p>' :
+    '<div class="tablewrap"><table class="stack"><thead><tr>' + planHeads.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    withLabels('<tr><td>' + esc(t('planLot', { lot: aq.lot, level: aq.level })) + '</td><td>' + code + '</td><td>' + esc(t('tableN', { n: C.SAMPLE_N[code] })) + '</td><td>—</td><td>—</td></tr>' +
+    planText(mp, 'Major') + planText(np, 'Minor') + '<tr><td>Critical</td><td colspan="4">' + esc(t('critRule')) + '</td></tr>', planHeads) + '</tbody></table></div>' +
+    (mp.ok && np.ok && mp.sample !== np.sample ? '<p class="note">' + esc(t('arrowNote', { a: mp.sample, b: np.sample })) + '</p>' : '');
   if (!keepDefects) renderDefects();
-  var t = aqTotals();
-  var v = mp.ok && np.ok ? C.inspectionVerdict({ critical: t.critical, major: t.major, minor: t.minor, majorPlan: mp, minorPlan: np }) : null;
-  $('aqVerdict').innerHTML = '<div class="kpis">' + kpi('Critical', t.critical, t.critical > 0) + kpi('Major（Re ' + (mp.ok ? mp.re : '—') + '）', t.major, mp.ok && t.major >= mp.re) + kpi('Minor（Re ' + (np.ok ? np.re : '—') + '）', t.minor, np.ok && t.minor >= np.re) + '</div>' +
-    (v ? '<div class="verdict ' + v.verdict + '">' + v.verdict + '</div> <span class="muted">' + esc(v.reasons.join('；') || '各類缺點皆在允收範圍內') + '</span>' : '');
-  aq._last = { mp: mp, np: np, t: t, v: v };
+  var tot = aqTotals();
+  var v = mp.ok && np.ok ? C.inspectionVerdict({ critical: tot.critical, major: tot.major, minor: tot.minor, majorPlan: mp, minorPlan: np }) : null;
+  $('aqVerdict').innerHTML = '<div class="kpis">' + kpi('Critical', tot.critical, tot.critical > 0) + kpi('Major (Re ' + (mp.ok ? mp.re : '—') + ')', tot.major, mp.ok && tot.major >= mp.re) + kpi('Minor (Re ' + (np.ok ? np.re : '—') + ')', tot.minor, np.ok && tot.minor >= np.re) + '</div>' +
+    (v ? '<div class="verdict ' + v.verdict + '">' + v.verdict + '</div> <span class="muted">' + esc(v.reasons.join('; ') || t('passOk')) + '</span>' : '');
+  aq._last = { mp: mp, np: np, t: tot, v: v };
   save('aqlDraft', aq);
   aqRenderSaved();
 }
 function renderDefects() {
-  var groups = [['critical', 'Critical 致命'], ['major', 'Major 嚴重'], ['minor', 'Minor 輕微']];
+  var groups = [['critical', t('clsCrit')], ['major', t('clsMaj')], ['minor', t('clsMin')]];
   $('aqDefects').innerHTML = groups.map(function (g) {
     var items = defTypes.filter(function (d) { return d.cls === g[0]; });
     return '<h3>' + g[1] + '</h3><div class="defects">' + (items.map(function (d) {
       var c = C.num(aq.counts[d.key]) || 0;
-      return '<div class="def cls-' + d.cls + '"><div class="nm">' + esc(d.name) + '<small>' + esc(d.en || '') + (d.id ? ' / ' + esc(d.id) : '') + '</small>' +
-        '<select data-cls="' + d.key + '" style="width:auto;padding:2px 4px;font-size:.78rem;margin-top:2px">' + ['critical', 'major', 'minor'].map(function (x) { return '<option' + (x === d.cls ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
-        '<button data-dec="' + d.key + '" aria-label="減">－</button><span class="cnt">' + c + '</span><button data-inc="' + d.key + '" aria-label="加">＋</button>' +
+      var shown = GFTLang.lang === 'zh-Hant' ? d.name : (d[GFTLang.lang === 'pt-BR' ? 'pt' : GFTLang.lang] || d.en || d.name);
+      return '<div class="def cls-' + d.cls + '"><div class="nm">' + esc(shown) + '<small>' + esc(d.name) + (d.en ? ' / ' + esc(d.en) : '') + '</small>' +
+        '<select data-cls="' + d.key + '">' + ['critical', 'major', 'minor'].map(function (x) { return '<option' + (x === d.cls ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
+        '<button data-dec="' + d.key + '" aria-label="' + t('dec') + '">－</button><span class="cnt">' + c + '</span><button data-inc="' + d.key + '" aria-label="' + t('inc') + '">＋</button>' +
         (d.custom ? '<button class="btn danger small" data-rmtype="' + d.key + '">✕</button>' : '') + '</div>';
-    }).join('') || '<span class="muted">（無）</span>') + '</div>';
+    }).join('') || '<span class="muted">' + t('none') + '</span>') + '</div>';
   }).join('');
 }
 $('aqDefects').addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return;
   if (b.dataset.inc) aq.counts[b.dataset.inc] = (C.num(aq.counts[b.dataset.inc]) || 0) + 1;
   else if (b.dataset.dec) aq.counts[b.dataset.dec] = Math.max(0, (C.num(aq.counts[b.dataset.dec]) || 0) - 1);
-  else if (b.dataset.rmtype) { if (!confirm('刪除這個自訂瑕疵項目？')) return; defTypes = defTypes.filter(function (d) { return d.key !== b.dataset.rmtype; }); delete aq.counts[b.dataset.rmtype]; save('defectTypes', defTypes); }
+  else if (b.dataset.rmtype) { if (!confirm(t('confirmRmType'))) return; defTypes = defTypes.filter(function (d) { return d.key !== b.dataset.rmtype; }); delete aq.counts[b.dataset.rmtype]; save('defectTypes', defTypes); }
   else return;
   renderDefects(); aqRender(true);
 });
@@ -860,16 +949,17 @@ function snapshot() {
     mp: L.mp, np: L.np, verdict: L.v ? L.v.verdict : '—', reasons: L.v ? L.v.reasons : [] };
 }
 $('aqSave').addEventListener('click', function () {
-  var s = snapshot(); if (!s.mp.ok || !s.np.ok) { alert('請先輸入有效批量'); return; }
+  var s = snapshot(); if (!s.mp.ok || !s.np.ok) { alert(t('needValidLot')); return; }
   var i = aqList.findIndex(function (x) { return x.id === s.id; }); if (i >= 0) aqList[i] = s; else aqList.push(s);
-  if (save('aql', aqList)) { aqRenderSaved(); alert('已儲存檢驗紀錄：' + s.verdict); }
+  if (save('aql', aqList)) { aqRenderSaved(); alert(t('savedInsp', { v: s.verdict })); }
 });
 $('aqNew').addEventListener('click', function () { aq = newInsp(); aqFill(); renderDefects(); aqRender(true); });
 function aqRenderSaved() {
   $('aqSaved').querySelector('tbody').innerHTML = aqList.slice().reverse().map(function (s) {
     return '<tr><td>' + esc(s.date) + '</td><td>' + esc(s.style) + '</td><td>' + esc(s.lot) + '</td><td>' + s.critical + ' / ' + s.major + ' / ' + s.minor + '</td><td><b style="color:' + (s.verdict === 'PASS' ? '#1e8449' : '#c0392b') + '">' + esc(s.verdict) + '</b></td><td>' +
-      '<button class="btn sec small" data-open="' + s.id + '">開啟</button><button class="btn sec small" data-pr="' + s.id + '">列印</button><button class="btn danger small" data-rm="' + s.id + '">刪除</button></td></tr>';
-  }).join('') || '<tr><td colspan="6" class="muted">尚無歷史紀錄</td></tr>';
+      '<button class="btn sec small" data-open="' + s.id + '">' + t('open') + '</button><button class="btn sec small" data-pr="' + s.id + '">' + t('print') + '</button><button class="btn danger small" data-rm="' + s.id + '">' + t('del') + '</button></td></tr>';
+  }).join('') || '<tr><td colspan="6" class="muted">' + t('emptyHist') + '</td></tr>';
+  $('aqSaved').querySelector('tbody').innerHTML = withLabels($('aqSaved').querySelector('tbody').innerHTML, labelsOf($('aqSaved')));
 }
 function loadSnap(s) {
   aq = { id: s.id, date: s.date, style: s.style, lot: s.lot, level: s.level, majorAql: s.majorAql, minorAql: s.minorAql, inspector: s.inspector, note: s.note, counts: JSON.parse(JSON.stringify(s.counts || {})) };
@@ -880,25 +970,25 @@ $('aqSaved').addEventListener('click', function (e) {
   var o = e.target.closest('button[data-open]'), p = e.target.closest('button[data-pr]'), d = e.target.closest('button[data-rm]');
   if (o) { var s = aqList.find(function (x) { return x.id === o.dataset.open; }); if (s) { loadSnap(s); window.scrollTo(0, 0); } }
   if (p) { var s2 = aqList.find(function (x) { return x.id === p.dataset.pr; }); if (s2) { loadSnap(s2); printReport(); } }
-  if (d && confirm('刪除這筆檢驗紀錄？')) { aqList = aqList.filter(function (x) { return x.id !== d.dataset.rm; }); save('aql', aqList); aqRenderSaved(); }
+  if (d && confirm(t('confirmDelInsp'))) { aqList = aqList.filter(function (x) { return x.id !== d.dataset.rm; }); save('aql', aqList); aqRenderSaved(); }
 });
-function planCell(p) { return p && p.ok ? 'n=' + p.sample + '，Ac ' + p.ac + ' / Re ' + p.re + (p.arrow ? '（' + (p.arrow === 'down' ? '↓' : '↑') + '→' + p.usedLetter + '）' : '') : '—'; }
+function planCell(p) { return p && p.ok ? 'n=' + p.sample + ', Ac ' + p.ac + ' / Re ' + p.re + (p.arrow ? ' (' + (p.arrow === 'down' ? '↓' : '↑') + ' → ' + p.usedLetter + ')' : '') : '—'; }
 function printReport() {
   var s = snapshot();
   var rows = (s.types || defTypes).map(function (d) { return { d: d, c: C.num(s.counts[d.key]) || 0 }; }).filter(function (x) { return x.c > 0; });
-  $('printArea').innerHTML = '<h1>成品抽檢報告 Final Inspection Report</h1><p>Laporan Inspeksi Akhir · ANSI/ASQ Z1.4 正常一次抽樣</p>' +
+  $('printArea').innerHTML = '<h1>' + esc(t('reportTitle')) + '</h1><p>ANSI/ASQ Z1.4</p>' +
     '<table><tbody>' +
-    '<tr><th>檢驗日期 Date</th><td>' + esc(s.date) + '</td><th>款號／PO Style/PO</th><td>' + esc(s.style) + '</td></tr>' +
-    '<tr><th>批量 Lot size</th><td>' + esc(s.lot) + '</td><th>檢驗水準 Level</th><td>General ' + esc(s.level) + '（字碼 ' + esc(C.codeLetter(s.lot, s.level) || '—') + '）</td></tr>' +
+    '<tr><th>' + esc(t('aqDate')) + '</th><td>' + esc(s.date) + '</td><th>' + esc(t('aqStyle')) + '</th><td>' + esc(s.style) + '</td></tr>' +
+    '<tr><th>' + esc(t('aqLot')) + '</th><td>' + esc(s.lot) + '</td><th>' + esc(t('aqLevel')) + '</th><td>' + esc(s.level) + ' (' + esc(C.codeLetter(s.lot, s.level) || '—') + ')</td></tr>' +
     '<tr><th>Major AQL ' + esc(s.majorAql) + '</th><td>' + planCell(s.mp) + '</td><th>Minor AQL ' + esc(s.minorAql) + '</th><td>' + planCell(s.np) + '</td></tr>' +
-    '<tr><th>檢驗員 Inspector</th><td>' + esc(s.inspector) + '</td><th>Critical</th><td>0 允收</td></tr></tbody></table>' +
-    '<h3>瑕疵紀錄 Defects found</h3><table><thead><tr><th>瑕疵 Defect</th><th>English</th><th>分類 Class</th><th>數量 Qty</th></tr></thead><tbody>' +
-    (rows.map(function (x) { return '<tr><td>' + esc(x.d.name) + '</td><td>' + esc(x.d.en || '') + '</td><td>' + x.d.cls + '</td><td>' + x.c + '</td></tr>'; }).join('') || '<tr><td colspan="4">未發現瑕疵 No defects found</td></tr>') +
+    '<tr><th>' + esc(t('inspector')) + '</th><td>' + esc(s.inspector) + '</td><th>Critical</th><td>0</td></tr></tbody></table>' +
+    '<h3>' + esc(t('aqDefTitle')) + '</h3><table><thead><tr><th>' + esc(t('aqDefTitle')) + '</th><th>English</th><th>' + esc(t('status')) + '</th><th>' + esc(t('qty')) + '</th></tr></thead><tbody>' +
+    (rows.map(function (x) { return '<tr><td>' + esc(x.d.name) + '</td><td>' + esc(x.d.en || '') + '</td><td>' + x.d.cls + '</td><td>' + x.c + '</td></tr>'; }).join('') || '<tr><td colspan="4">' + esc(t('none')) + '</td></tr>') +
     '</tbody></table>' +
-    '<h3>判定 Result</h3><table><thead><tr><th>Critical</th><th>Major</th><th>Minor</th><th>判定 Verdict</th></tr></thead><tbody><tr><td>' + s.critical + '</td><td>' + s.major + '</td><td>' + s.minor + '</td><td><b>' + esc(s.verdict) + '</b>' + (s.reasons.length ? '（' + esc(s.reasons.join('；')) + '）' : '') + '</td></tr></tbody></table>' +
-    '<p>備註 Note：' + esc(s.note || '') + '</p>' +
-    '<table class="sign"><tbody><tr><th>檢驗員 Inspector</th><td></td><th>品管主管 QC Supervisor</th><td></td><th>廠方 Factory</th><td></td></tr></tbody></table>' +
-    '<p style="font-size:9pt;color:#555">本報告由離線工具產生；抽樣計畫依 ANSI/ASQ Z1.4-2003 正常一次抽樣，合約以訂單標準與買方手冊為準。</p>';
+    '<h3>' + esc(t('aqVerdict')) + '</h3><table><thead><tr><th>Critical</th><th>Major</th><th>Minor</th><th>' + esc(t('verdict')) + '</th></tr></thead><tbody><tr><td>' + s.critical + '</td><td>' + s.major + '</td><td>' + s.minor + '</td><td><b>' + esc(s.verdict) + '</b>' + (s.reasons.length ? ' (' + esc(s.reasons.join('; ')) + ')' : '') + '</td></tr></tbody></table>' +
+    '<p>' + esc(t('noteShort')) + ': ' + esc(s.note || '') + '</p>' +
+    '<table class="sign"><tbody><tr><th>' + esc(t('inspector')) + '</th><td></td><th>QC</th><td></td><th>' + esc(t('appTitle')) + '</th><td></td></tr></tbody></table>' +
+    '<p style="font-size:9pt;color:#555">' + esc(t('footer')) + '</p>';
   doPrint('print-report');
 }
 function doPrint(cls) {
@@ -917,7 +1007,7 @@ function ivForm() { return { roll: $('ivRoll').value.trim(), dyeLot: $('ivDye').
 function ivSetForm(r) { $('ivRoll').value = r.roll || ''; $('ivDye').value = r.dyeLot || ''; $('ivItem').value = r.item || ''; $('ivSpec').value = r.spec || ''; $('ivQty').value = r.qty == null ? '' : r.qty; $('ivUnit').value = r.unit || 'yd'; $('ivLoc').value = r.location || ''; $('ivNote').value = r.note || ''; ivConv(); }
 function ivConv() {
   var q = C.num($('ivQty').value), u = $('ivUnit').value;
-  $('ivConv').textContent = isFinite(q) ? '換算：' + C.round(C.toYards(q, u), 2) + ' 碼 yd ＝ ' + C.round(C.toMeters(q, u), 2) + ' 公尺 m（1 yd = 0.9144 m）' : '換算：—（1 yd = 0.9144 m）';
+  $('ivConv').textContent = isFinite(q) ? t('conv', { yd: C.round(C.toYards(q, u), 2), m: C.round(C.toMeters(q, u), 2) }) : t('convEmpty');
 }
 $('ivQty').addEventListener('input', ivConv); $('ivUnit').addEventListener('change', ivConv);
 function ivFiltered() {
@@ -934,28 +1024,29 @@ function fillSelect(sel, values, allLabel) {
 }
 function ivRender() {
   var uniq = function (k) { return Array.from(new Set(rolls.map(function (r) { return r[k]; }).filter(Boolean))).sort(); };
-  fillSelect($('ivLocFilter'), uniq('location'), '全部儲位'); fillSelect($('ivDyeFilter'), uniq('dyeLot'), '全部缸號');
-  var list = ivFiltered(), t = C.inventoryTotals(list);
-  $('ivKpi').innerHTML = kpi('捲數 Rolls（篩選後）', t.rolls + ' / 全部 ' + rolls.length) + kpi('總碼數 Total yd', r2(t.yards, 2)) + kpi('總公尺 Total m', r2(t.meters, 2));
+  fillSelect($('ivLocFilter'), uniq('location'), t('allLoc')); fillSelect($('ivDyeFilter'), uniq('dyeLot'), t('allDye'));
+  var list = ivFiltered(), tot = C.inventoryTotals(list);
+  $('ivKpi').innerHTML = kpi(t('rollsK'), tot.rolls + ' / ' + t('allRolls', { n: rolls.length })) + kpi(t('totalYd'), r2(tot.yards, 2)) + kpi(t('totalM'), r2(tot.meters, 2));
   $('ivTable').querySelector('tbody').innerHTML = list.map(function (r) {
     var yd = C.toYards(r.qty, r.unit);
     return '<tr><td>' + esc(r.roll) + '</td><td>' + esc(r.dyeLot) + '</td><td>' + esc(r.item) + '</td><td>' + esc(r.spec) + '</td><td>' + r2(yd, 2) + '</td><td>' + r2(yd * C.YD_M, 2) + '</td><td>' + esc(r.location) + '</td><td>' + esc(r.note) + '</td>' +
-      '<td style="white-space:nowrap"><button class="btn sec small" data-qr="' + r.id + '">QR</button><button class="btn sec small" data-edit="' + r.id + '">編輯</button><button class="btn danger small" data-rm="' + r.id + '">刪</button></td></tr>';
-  }).join('') || '<tr><td colspan="9" class="muted">沒有符合的資料</td></tr>';
+      '<td><button class="btn sec small" data-qr="' + r.id + '">QR</button><button class="btn sec small" data-edit="' + r.id + '">' + t('edit') + '</button><button class="btn danger small" data-rm="' + r.id + '">' + t('del') + '</button></td></tr>';
+  }).join('') || '<tr><td colspan="9" class="muted">' + t('emptyInv') + '</td></tr>';
+  $('ivTable').querySelector('tbody').innerHTML = withLabels($('ivTable').querySelector('tbody').innerHTML, labelsOf($('ivTable')));
 }
 $('ivSave').addEventListener('click', function () {
   var f = ivForm();
-  if (!f.roll) { alert('請輸入捲號／批號'); return; }
-  if (f.qty !== '' && !(C.num(f.qty) >= 0)) { alert('數量需為 0 以上的數字'); return; }
+  if (!f.roll) { alert(t('needRoll')); return; }
+  if (f.qty !== '' && !(C.num(f.qty) >= 0)) { alert(t('badQty')); return; }
   if (editId) { var i = rolls.findIndex(function (r) { return r.id === editId; }); if (i >= 0) rolls[i] = Object.assign({ id: editId }, f); }
   else {
     var dup = rolls.find(function (r) { return r.roll === f.roll; });
-    if (dup && !confirm('捲號 ' + f.roll + ' 已存在，仍要新增一筆？')) return;
+    if (dup && !confirm(t('dupRoll', { roll: f.roll }))) return;
     rolls.push(Object.assign({ id: uid() }, f));
   }
-  if (save('rolls', rolls)) { editId = null; $('ivSave').textContent = '新增／儲存'; $('ivCancel').hidden = true; ivSetForm({ unit: f.unit }); ivRender(); $('ivRoll').focus(); }
+  if (save('rolls', rolls)) { editId = null; $('ivSave').textContent = t('ivSave'); $('ivCancel').hidden = true; ivSetForm({ unit: f.unit }); ivRender(); $('ivRoll').focus(); }
 });
-$('ivCancel').addEventListener('click', function () { editId = null; $('ivSave').textContent = '新增／儲存'; $('ivCancel').hidden = true; ivSetForm({ unit: 'yd' }); });
+$('ivCancel').addEventListener('click', function () { editId = null; $('ivSave').textContent = t('ivSave'); $('ivCancel').hidden = true; ivSetForm({ unit: 'yd' }); });
 ['ivSearch', 'ivLocFilter', 'ivDyeFilter'].forEach(function (id) { $(id).addEventListener('input', ivRender); });
 function labelHTML(r) {
   var txt = C.rollQRText(r), yd = C.toYards(r.qty, r.unit);
@@ -966,20 +1057,20 @@ $('ivTable').addEventListener('click', function (e) {
   var q = e.target.closest('button[data-qr]'), ed = e.target.closest('button[data-edit]'), rm = e.target.closest('button[data-rm]');
   if (q) { var r = rolls.find(function (x) { return x.id === q.dataset.qr; }); if (!r) return; dlgRoll = r;
     var yd = C.toYards(r.qty, r.unit);
-    $('qrContent').innerHTML = '<h3 style="margin-top:0">QR 標籤：' + esc(r.roll) + '</h3><div class="qrbox">' + Q.toSVG(C.rollQRText(r)) + '<div><div>缸號：' + esc(r.dyeLot) + '</div><div>品名：' + esc(r.item) + ' ' + esc(r.spec) + '</div><div>' + r2(yd, 2) + ' yd / ' + r2(yd * C.YD_M, 2) + ' m</div><div>儲位：' + esc(r.location) + '</div><div class="mono" style="margin-top:6px;word-break:break-all">' + esc(C.rollQRText(r)) + '</div></div></div>';
+    $('qrContent').innerHTML = '<h3 style="margin-top:0">' + esc(t('qrTitle', { roll: r.roll })) + '</h3><div class="qrbox">' + Q.toSVG(C.rollQRText(r)) + '<div><div>' + esc(t('dye')) + ': ' + esc(r.dyeLot) + '</div><div>' + esc(t('item')) + ': ' + esc(r.item) + ' ' + esc(r.spec) + '</div><div>' + r2(yd, 2) + ' yd / ' + r2(yd * C.YD_M, 2) + ' m</div><div>' + esc(t('ivLoc')) + ': ' + esc(r.location) + '</div><div class="mono" style="margin-top:6px;word-break:break-all">' + esc(C.rollQRText(r)) + '</div></div></div>';
     $('qrDlg').showModal(); }
-  if (ed) { var r2_ = rolls.find(function (x) { return x.id === ed.dataset.edit; }); if (!r2_) return; editId = r2_.id; ivSetForm(r2_); $('ivSave').textContent = '儲存修改'; $('ivCancel').hidden = false; window.scrollTo(0, 0); }
-  if (rm && confirm('刪除這筆布捲？')) { rolls = rolls.filter(function (x) { return x.id !== rm.dataset.rm; }); save('rolls', rolls); ivRender(); }
+  if (ed) { var r2_ = rolls.find(function (x) { return x.id === ed.dataset.edit; }); if (!r2_) return; editId = r2_.id; ivSetForm(r2_); $('ivSave').textContent = t('saveEdit'); $('ivCancel').hidden = false; window.scrollTo(0, 0); }
+  if (rm && confirm(t('confirmDelRoll'))) { rolls = rolls.filter(function (x) { return x.id !== rm.dataset.rm; }); save('rolls', rolls); ivRender(); }
 });
 $('qrClose').addEventListener('click', function () { $('qrDlg').close(); });
 $('qrPrint').addEventListener('click', function () { if (!dlgRoll) return; $('labelSheet').innerHTML = labelHTML(dlgRoll); $('qrDlg').close(); doPrint('print-labels'); });
-$('ivLabels').addEventListener('click', function () { var list = ivFiltered(); if (!list.length) { alert('沒有可列印的資料'); return; } $('labelSheet').innerHTML = list.map(labelHTML).join(''); doPrint('print-labels'); });
+$('ivLabels').addEventListener('click', function () { var list = ivFiltered(); if (!list.length) { alert(t('noPrint')); return; } $('labelSheet').innerHTML = list.map(labelHTML).join(''); doPrint('print-labels'); });
 function applyScan(text) {
   var p = C.parseRollQR(text);
-  if (!p.ok) { alert('掃到的內容不是 ROLL|捲號|缸號|碼數|儲位 格式：' + text); return false; }
+  if (!p.ok) { alert(t('badScan', { text: text })); return false; }
   var found = rolls.find(function (r) { return r.roll === p.roll; });
-  if (found) { editId = found.id; ivSetForm(found); $('ivSave').textContent = '儲存修改'; $('ivCancel').hidden = false; $('ivSearch').value = p.roll; ivRender(); }
-  else { editId = null; $('ivSave').textContent = '新增／儲存'; $('ivCancel').hidden = true; ivSetForm({ roll: p.roll, dyeLot: p.dyeLot, qty: p.qty, unit: 'yd', location: p.location }); }
+  if (found) { editId = found.id; ivSetForm(found); $('ivSave').textContent = t('saveEdit'); $('ivCancel').hidden = false; $('ivSearch').value = p.roll; ivRender(); }
+  else { editId = null; $('ivSave').textContent = t('ivSave'); $('ivCancel').hidden = true; ivSetForm({ roll: p.roll, dyeLot: p.dyeLot, qty: p.qty, unit: 'yd', location: p.location }); }
   return true;
 }
 $('ivScanInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (applyScan(this.value)) this.value = ''; } });
@@ -987,24 +1078,24 @@ $('ivScanInput').addEventListener('change', function () { if (this.value.trim())
 var scanStream = null, scanTimer = null;
 $('ivScan').addEventListener('click', async function () {
   $('ivScanBox').hidden = false;
-  if (!('BarcodeDetector' in window)) { $('ivScanMsg').textContent = '此瀏覽器不支援 BarcodeDetector（iPhone Safari 目前不支援），請用掃碼槍或手動貼上 ROLL| 內容。'; $('ivScanInput').focus(); return; }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('ivScanMsg').textContent = '無法開啟鏡頭（需 https 或本機檔案權限），請手動輸入。'; return; }
+  if (!('BarcodeDetector' in window)) { $('ivScanMsg').textContent = t('noDetector'); $('ivScanInput').focus(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('ivScanMsg').textContent = t('noCamera'); return; }
   try {
     var det = new BarcodeDetector({ formats: ['qr_code'] });
     scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
     var v = $('ivVideo'); v.srcObject = scanStream; await v.play();
-    $('ivScanMsg').textContent = '請將 QR 對準鏡頭…';
+    $('ivScanMsg').textContent = t('aimQr');
     scanTimer = setInterval(async function () {
       try { var codes = await det.detect(v); if (codes && codes.length) { var raw = codes[0].rawValue; stopScan(); applyScan(raw); } } catch (e) {}
     }, 350);
-  } catch (e) { $('ivScanMsg').textContent = '鏡頭開啟失敗：' + e.message; }
+  } catch (e) { $('ivScanMsg').textContent = t('camFail', { msg: e.message }); }
 });
 function stopScan() { if (scanTimer) clearInterval(scanTimer); scanTimer = null; if (scanStream) { scanStream.getTracks().forEach(function (t) { t.stop(); }); scanStream = null; } $('ivScanBox').hidden = true; }
 $('ivScanStop').addEventListener('click', stopScan);
 $('ivCsv').addEventListener('click', function () {
   var rows = [['捲號/批號 Roll/Lot', '缸號 Dye Lot', '料號/品名 Item', '規格/顏色 Spec/Color', '碼數 yd', '公尺 m', '儲位 Location', '備註 Note', 'QR 內容 QR text']];
   ivFiltered().forEach(function (r) { var yd = C.toYards(r.qty, r.unit); rows.push([r.roll, r.dyeLot, r.item, r.spec, isFinite(yd) ? C.round(yd, 2) : '', isFinite(yd) ? C.round(yd * C.YD_M, 2) : '', r.location, r.note, C.rollQRText(r)]); });
-  var t = C.inventoryTotals(ivFiltered()); rows.push(['合計 Total', '', '', t.rolls + ' 捲', C.round(t.yards, 2), C.round(t.meters, 2), '', '', '']);
+  var tot = C.inventoryTotals(ivFiltered()); rows.push([t('cum'), '', '', tot.rolls, C.round(tot.yards, 2), C.round(tot.meters, 2), '', '', '']);
   download('fabric_inventory_' + today() + '.csv', C.toCSV(rows), 'text/csv;charset=utf-8');
 });
 ivRender(); ivConv();
@@ -1022,24 +1113,42 @@ $('bkImport').addEventListener('change', function () {
   rd.onload = function () {
     try {
       var j = JSON.parse(rd.result);
-      if (!j || j.app !== 'garment-floor-offline' || !j.data) throw new Error('不是本工具的備份檔');
-      if (!confirm('匯入會覆蓋目前本機資料，確定？')) return;
+      if (!j || j.app !== 'garment-floor-offline' || !j.data) throw new Error(t('badBackup'));
+      if (!confirm(t('confirmImport'))) return;
       KEYS.forEach(function (k) { if (j.data[k] != null) save(k, j.data[k]); });
-      alert('匯入完成，頁面將重新載入'); location.reload();
-    } catch (e) { $('bkMsg').textContent = '匯入失敗：' + e.message; }
+      alert(t('importOk')); location.reload();
+    } catch (e) { $('bkMsg').textContent = t('importFail', { msg: e.message }); }
   };
   rd.readAsText(f); this.value = '';
 });
-$('bkStatus').textContent = '目前儲存：小時紀錄 ' + hrList.length + ' 筆、AQL 檢驗 ' + aqList.length + ' 筆、布捲 ' + rolls.length + ' 筆。';
+function refreshStatus() { $('bkStatus').textContent = t('bkStatus', { h: hrList.length, a: aqList.length, r: rolls.length }); }
+refreshStatus();
 var GLOSS = [
-  ['節拍時間', 'Takt time', 'Waktu takt'], ['週期時間', 'Cycle time', 'Waktu siklus'], ['標準工時', 'SAM / SMV', 'SAM / SMV'], ['瓶頸', 'Bottleneck', 'Bottleneck / Hambatan'],
-  ['產線平衡', 'Line balancing', 'Keseimbangan lini'], ['山積表', 'Pitch diagram / Yamazumi', 'Diagram pitch'], ['平衡率', 'Line balancing efficiency', 'Efisiensi keseimbangan'],
-  ['小時產量', 'Hourly output', 'Output per jam'], ['效率', 'Efficiency', 'Efisiensi'], ['達成率', 'Achievement rate', 'Tingkat pencapaian'],
-  ['抽樣檢驗', 'Sampling inspection', 'Inspeksi sampling'], ['批量', 'Lot size', 'Ukuran lot'], ['允收／拒收數', 'Accept / Reject number (Ac/Re)', 'Angka terima / tolak'],
-  ['致命／嚴重／輕微缺點', 'Critical / Major / Minor defect', 'Cacat kritis / mayor / minor'], ['跳針', 'Skip stitch', 'Jahitan loncat'], ['斷線', 'Broken stitch', 'Jahitan putus'],
-  ['布捲', 'Fabric roll', 'Gulungan kain'], ['缸號', 'Dye lot', 'Lot celup'], ['碼', 'Yard (yd)', 'Yard'], ['公尺', 'Meter (m)', 'Meter'], ['儲位', 'Location', 'Lokasi'], ['盤點', 'Stocktaking / inventory', 'Stok opname']
+  ['節拍時間', 'Takt time', 'Waktu takt', 'タクトタイム', 'Tempo takt'], ['週期時間', 'Cycle time', 'Waktu siklus', 'サイクルタイム', 'Tempo de ciclo'], ['標準工時', 'SAM / SMV', 'SAM / SMV', 'SAM / SMV', 'SAM / SMV'], ['瓶頸', 'Bottleneck', 'Bottleneck / Hambatan', 'ボトルネック', 'Gargalo'],
+  ['產線平衡', 'Line balancing', 'Keseimbangan lini', 'ラインバランス', 'Balanceamento de linha'], ['山積表', 'Pitch diagram / Yamazumi', 'Diagram pitch', 'ピッチ図 / 山積み', 'Gráfico de pitch'], ['平衡率', 'Line balancing efficiency', 'Efisiensi keseimbangan', 'バランス効率', 'Eficiência de balanceamento'],
+  ['小時產量', 'Hourly output', 'Output per jam', '時間生産', 'Produção por hora'], ['效率', 'Efficiency', 'Efisiensi', '効率', 'Eficiência'], ['達成率', 'Achievement rate', 'Tingkat pencapaian', '達成率', 'Taxa de atingimento'],
+  ['抽樣檢驗', 'Sampling inspection', 'Inspeksi sampling', '抜取検査', 'Inspeção por amostragem'], ['批量', 'Lot size', 'Ukuran lot', 'ロット数', 'Tamanho do lote'], ['允收／拒收數', 'Accept / Reject number (Ac/Re)', 'Angka terima / tolak', '合格数 / 不合格数', 'Número de aceitar / rejeitar'],
+  ['致命／嚴重／輕微缺點', 'Critical / Major / Minor defect', 'Cacat kritis / mayor / minor', '致命 / 重大 / 軽微欠点', 'Defeito crítico / maior / menor'], ['跳針', 'Skip stitch', 'Jahitan loncat', 'とび', 'Ponto falhado'], ['斷線', 'Broken stitch', 'Jahitan putus', '糸切れ', 'Ponto rompido'],
+  ['布捲', 'Fabric roll', 'Gulungan kain', '反物', 'Rolo de tecido'], ['缸號', 'Dye lot', 'Lot celup', '染色ロット', 'Lote de tingimento'], ['碼', 'Yard (yd)', 'Yard', 'ヤード', 'Jarda'], ['公尺', 'Meter (m)', 'Meter', 'メートル', 'Metro'], ['儲位', 'Location', 'Lokasi', '置き場', 'Local'], ['盤點', 'Stocktaking / inventory', 'Stok opname', '棚卸', 'Inventário']
 ];
-$('glossary').innerHTML = GLOSS.map(function (g) { return '<tr><td>' + g[0] + '</td><td>' + g[1] + '</td><td>' + g[2] + '</td></tr>'; }).join('');
+function renderGlossary() {
+  var heads = [t('colZh'), 'English', 'Bahasa Indonesia', '日本語', 'Português'];
+  $('glossary').innerHTML = withLabels(GLOSS.map(function (g) { return '<tr><td>' + g[0] + '</td><td>' + g[1] + '</td><td>' + g[2] + '</td><td>' + g[3] + '</td><td>' + g[4] + '</td></tr>'; }).join(''), heads);
+}
+renderGlossary();
+function rerenderAll() {
+  GFTLang.applyDom();
+  lbRenderTable(); lbCalc();
+  hrRender();
+  renderDefects(); aqRender(true);
+  ivRender(); ivConv();
+  renderGlossary(); refreshStatus();
+  if (editId) $('ivSave').textContent = t('saveEdit');
+}
+GFTLang.applyDom();
+var langSel = document.getElementById('langSel');
+if (langSel) langSel.addEventListener('change', function () { GFTLang.setLang(langSel.value, rerenderAll); });
+rerenderAll();
 })();
 
 </script>
