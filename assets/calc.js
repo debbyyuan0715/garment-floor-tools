@@ -19,6 +19,10 @@
     var x = Math.round(n * p) / p;
     return x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   }
+  function t(key, vars) {
+    if (window.GFTI18N && window.GFTI18N.t) return window.GFTI18N.t(key, vars);
+    return key;
+  }
 
   document.querySelectorAll('.calc[data-calc="gsm-oz"]').forEach(function (box) {
     var gsm = box.querySelector('[name=gsm]');
@@ -34,13 +38,13 @@
     }
     function fromGsm() {
       var g = num(gsm);
-      if (!isFinite(g) || g <= 0) { out.textContent = '請在任一欄輸入正數 / Enter a positive number / Masukkan angka positif'; return; }
+      if (!isFinite(g) || g <= 0) { out.textContent = t('needPositive'); return; }
       lock = true; oz.value = fmt(g / GSM_PER_OZ, 2); lock = false;
       show(fmt(g, 1), fmt(g / GSM_PER_OZ, 2));
     }
     function fromOz() {
       var o = num(oz);
-      if (!isFinite(o) || o <= 0) { out.textContent = '請在任一欄輸入正數 / Enter a positive number / Masukkan angka positif'; return; }
+      if (!isFinite(o) || o <= 0) { out.textContent = t('needPositive'); return; }
       lock = true; gsm.value = fmt(o * GSM_PER_OZ, 1); lock = false;
       show(fmt(o * GSM_PER_OZ, 1), fmt(o, 2));
     }
@@ -53,12 +57,18 @@
       oz.value = fmt(g / GSM_PER_OZ, 2);
       lock = false;
       show(fmt(g, 1), fmt(g / GSM_PER_OZ, 2),
-        '由樣布 ' + fmt(m, 3) + ' g、面積 ' + fmt(a, 1) + ' cm² 換算（GSM = 克重 ÷ 平方公尺）');
+        t('sampleNote', { m: fmt(m, 3), a: fmt(a, 1) }));
     }
     if (gsm) gsm.addEventListener('input', function () { if (!lock) fromGsm(); });
     if (oz) oz.addEventListener('input', function () { if (!lock) fromOz(); });
     if (mass) mass.addEventListener('input', fromSample);
     if (area) area.addEventListener('input', fromSample);
+    document.addEventListener('gft:lang', function () {
+      if (mass && area && num(mass) > 0 && num(area) > 0) fromSample();
+      else if (gsm && num(gsm) > 0) fromGsm();
+      else if (oz && num(oz) > 0) fromOz();
+      else out.textContent = t('needPositive');
+    });
   });
 
   // General Inspection Level II, lot size → code letter (ISO 2859-1 / ANSI Z1.4 Table I).
@@ -119,26 +129,26 @@
     var out = box.querySelector('output');
     function run() {
       var lot = Math.floor(num(lotEl));
-      if (!isFinite(lot) || lot < 2) { out.textContent = '請輸入批量（2 件以上）/ Enter lot size (≥ 2) / Masukkan ukuran lot (≥ 2)'; return; }
+      if (!isFinite(lot) || lot < 2) { out.textContent = t('needLot'); return; }
       var code = codeFor(lot);
       var maj = PLAN['2.5'][code], minr = PLAN['4.0'][code];
       // If a resolved sample exceeds the lot, inspect 100% (standard rule).
       function clip(p, label) {
         var n = p.n, note = '';
-        if (n >= lot) { n = lot; note = '（樣本 ≥ 批量，改為全檢 / sample ≥ lot, inspect 100%）'; }
-        var arrow = p.arrow ? '，箭頭 ' + p.arrow : '';
-        return label + '：抽 ' + n + ' 件，Ac ' + p.ac + ' / Re ' + p.re + arrow + note;
+        if (n >= lot) { n = lot; note = t('aqlFull'); }
+        var arrow = p.arrow ? t('aqlArrow', { arrow: p.arrow }) : '';
+        return t('aqlClip', { label: label, n: n, ac: p.ac, re: p.re }) + arrow + note;
       }
       var lines = [
-        '批量 ' + lot.toLocaleString('en-US') + ' 件，一般檢驗水平 II → 字母 ' + code + '（表定樣本 ' + N[code] + ' 件）',
-        'Lot ' + lot.toLocaleString('en-US') + ', General Level II → code ' + code + ' (table n = ' + N[code] + ')',
+        t('aqlLine1', { lot: lot.toLocaleString('en-US'), code: code, n: N[code] }),
         clip(maj, 'Major AQL 2.5'),
         clip(minr, 'Minor AQL 4.0'),
-        'Critical：多數成衣訂單約定 0 允收（同一份樣本，出現 1 個即退），這是合約條件，不是表上的 AQL 0。'
+        t('aqlCritical')
       ];
       out.textContent = lines.join('\n');
     }
     lotEl.addEventListener('input', run);
+    document.addEventListener('gft:lang', run);
   });
 
   // SMV / efficiency, for later pages; harmless if no such calc is on the page.
